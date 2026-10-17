@@ -104,16 +104,6 @@ check_app() {
   fi
 }
 
-expand_home() {
-  if [ "$1" = "~" ]; then
-    printf '%s\n' "$HOME"
-  elif [ "${1#\~/}" != "$1" ]; then
-    printf '%s/%s\n' "$HOME" "${1#\~/}"
-  else
-    printf '%s\n' "$1"
-  fi
-}
-
 check_yt_to_gobby() {
   if [ ! -x "$HOME/.local/bin/yt-to-gobby" ]; then
     return
@@ -138,30 +128,6 @@ check_yt_to_gobby() {
   pass "yt-to-gobby HERMES_YT_HOST configured"
 }
 
-check_herdr_cwd() {
-  config="$HOME/.config/herdr/config.toml"
-  if [ ! -f "$config" ]; then
-    return
-  fi
-
-  new_cwd=$(
-    grep -E '^new_cwd[[:space:]]*=' "$config" 2>/dev/null \
-      | sed -E 's/^new_cwd[[:space:]]*=[[:space:]]*"([^"]*)".*/\1/' \
-      | head -1
-  )
-  if [ -z "$new_cwd" ]; then
-    fail "herdr config missing new_cwd in [terminal]"
-    return
-  fi
-
-  expanded=$(expand_home "$new_cwd")
-  if [ -d "$expanded" ]; then
-    pass "herdr new_cwd exists: $new_cwd"
-  else
-    fail "herdr new_cwd missing on disk: $new_cwd"
-  fi
-}
-
 echo "Checking required commands..."
 for cmd in brew chezmoi git gh rg fd fzf bat eza zoxide starship uv mise node pnpm delta direnv just hyperfine btop dust dua yazi; do
   require_cmd "$cmd"
@@ -178,7 +144,6 @@ check_chezmoi_source
 echo
 echo "Checking managed app config..."
 check_yt_to_gobby
-check_herdr_cwd
 
 echo
 echo "Checking optional commands..."
@@ -189,7 +154,6 @@ done
 echo
 echo "Checking vendor-managed commands..."
 check_vendor_tool claude "$HOME/.local/bin/claude"
-check_vendor_tool herdr "$HOME/.local/bin/herdr"
 check_vendor_tool codex "$HOME/.local/bin/codex"
 check_vendor_tool grok "$HOME/.local/bin/grok"
 check_vendor_tool omp "$HOME/.local/bin/omp"

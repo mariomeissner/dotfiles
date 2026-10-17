@@ -12,6 +12,3 @@ enableYtToGobby = false
 # enableKarabiner = true in this machine's local chezmoi config.
 enableKarabiner = false
 
-# Default cwd for new Herdr panes/tabs. Override per-machine in local chezmoi
-# config, e.g. herdrDefaultCwd = "~/Projects/myorg".
-herdrDefaultCwd = "~/Projects"
