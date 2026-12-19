@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+
+# Create directories that managed config points at. Reruns when they change.
+# Herdr's default cwd (herdrDefaultCwd): {{ .herdrDefaultCwd }}
+mkdir -p "{{ regexReplaceAll "^~" .herdrDefaultCwd .chezmoi.homeDir }}"
