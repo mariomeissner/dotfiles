@@ -10,8 +10,8 @@ set -eu
 brew_shellenv
 
 export HOMEBREW_NO_AUTO_UPDATE=1
-export DOTFILES_KARABINER={{ if .enableKarabiner }}1{{ else }}0{{ end }}
-export DOTFILES_TOUCH_ID_SUDO={{ if .enableTouchIdSudo }}1{{ else }}0{{ end }}
+export HOMEBREW_DOTFILES_KARABINER={{ if .enableKarabiner }}1{{ else }}0{{ end }}
+export HOMEBREW_DOTFILES_TOUCH_ID_SUDO={{ if .enableTouchIdSudo }}1{{ else }}0{{ end }}
 
 BREWFILE="{{ .chezmoi.sourceDir }}/Brewfile"
 echo "Running brew bundle with $BREWFILE"

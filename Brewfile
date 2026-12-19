@@ -80,9 +80,10 @@ cask "font-mononoki-nerd-font"
 cask "font-biz-udgothic"
 
 # Opt-in entries. run_onchange_10_packages.sh.tmpl sets these variables from
-# chezmoi data (enableKarabiner, enableTouchIdSudo).
-cask "karabiner-elements" if ENV["DOTFILES_KARABINER"] == "1"
-brew "pam-reattach" if ENV["DOTFILES_TOUCH_ID_SUDO"] == "1"
+# chezmoi data (enableKarabiner, enableTouchIdSudo). brew only passes HOMEBREW_*
+# variables through to the Brewfile.
+cask "karabiner-elements" if ENV["HOMEBREW_DOTFILES_KARABINER"] == "1"
+brew "pam-reattach" if ENV["HOMEBREW_DOTFILES_TOUCH_ID_SUDO"] == "1"
 
 # Manual / future:
 # - App Store automation can be added later with `mas "App", id: 123`.
