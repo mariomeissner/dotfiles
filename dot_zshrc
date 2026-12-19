@@ -63,12 +63,20 @@ fi
 
 # uv / local Python tools
 export PATH="$HOME/.local/bin:$PATH"
-if command -v uv >/dev/null 2>&1; then
-  eval "$(uv generate-shell-completion zsh)"
-fi
-if command -v uvx >/dev/null 2>&1; then
-  eval "$(uvx --generate-shell-completion zsh)"
-fi
+# Generating uv/uvx completions costs ~25 ms per shell, so cache them and
+# regenerate whenever the binary is newer than the cache (e.g. after upgrades).
+_cached_completion() {
+  local cache="$HOME/.local/state/zsh/completions/$1.zsh" bin=$2
+  shift 2
+  if [[ ! -s $cache || $bin -nt $cache ]]; then
+    mkdir -p "${cache:h}"
+    "$@" >| "$cache" 2>/dev/null || { rm -f "$cache"; return; }
+  fi
+  source "$cache"
+}
+(( $+commands[uv] )) && _cached_completion uv "$commands[uv]" uv generate-shell-completion zsh
+(( $+commands[uvx] )) && _cached_completion uvx "$commands[uvx]" uvx --generate-shell-completion zsh
+unfunction _cached_completion
 
 # pnpm
 export PNPM_HOME="$HOME/Library/pnpm"
