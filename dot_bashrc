@@ -47,3 +47,8 @@ esac
 if [ -f "$HOME/.config/shell/aliases.sh" ]; then
   . "$HOME/.config/shell/aliases.sh"
 fi
+
+# Machine-specific settings (unmanaged; see README "Per-machine files").
+if [ -f "$HOME/.config/shell/local.sh" ]; then
+  . "$HOME/.config/shell/local.sh"
+fi
