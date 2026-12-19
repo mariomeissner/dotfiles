@@ -12,12 +12,8 @@ fi
 alias md="mkdir -p"
 
 # Prefer Homebrew's newer rsync over the macOS system rsync.
-if [ -n "${HOMEBREW_PREFIX:-}" ]; then
+if [ -n "${HOMEBREW_PREFIX:-}" ] && [ -x "$HOMEBREW_PREFIX/bin/rsync" ]; then
   alias rsync="$HOMEBREW_PREFIX/bin/rsync"
-elif [ -x /opt/homebrew/bin/rsync ]; then
-  alias rsync="/opt/homebrew/bin/rsync"
-elif [ -x /usr/local/bin/rsync ]; then
-  alias rsync="/usr/local/bin/rsync"
 fi
 
 # Git essentials

@@ -2,15 +2,18 @@
 #!/bin/sh
 set -eu
 
+if [ "$(uname -m)" != "arm64" ]; then
+  echo "These dotfiles support Apple Silicon Macs only (found $(uname -m))." >&2
+  exit 1
+fi
+
+. "{{ .chezmoi.sourceDir }}/scripts/lib.sh"
+brew_shellenv
+
 if ! command -v brew >/dev/null 2>&1; then
   echo "Installing Homebrew..."
   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-fi
-
-if [ -x /opt/homebrew/bin/brew ]; then
-  eval "$(/opt/homebrew/bin/brew shellenv)"
-elif [ -x /usr/local/bin/brew ]; then
-  eval "$(/usr/local/bin/brew shellenv)"
+  brew_shellenv
 fi
 
 echo "Homebrew is available at: $(command -v brew)"
