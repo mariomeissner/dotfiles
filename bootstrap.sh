@@ -173,6 +173,13 @@ fi
 hash -r
 
 use1p="$(data .use1PasswordSSH)"
+# Match gh's git_protocol in the managed ~/.config/gh/config.yml, or gh auth
+# login rewrites that file. The SSH step below uploads the key itself.
+if [ "$use1p" = true ]; then
+  gh_login_flags="-p ssh --skip-ssh-key"
+else
+  gh_login_flags="-p https"
+fi
 sign="$(data .signCommits)"
 touchid="$(data .enableTouchIdSudo)"
 
@@ -228,7 +235,7 @@ scopes="admin:public_key"
 [ "$sign" = true ] && scopes="$scopes,admin:ssh_signing_key"
 if ! command -v gh >/dev/null 2>&1; then
   warn "gh is not installed yet"
-  later "Log in to GitHub: gh auth login -h github.com -p https -w -s $scopes"
+  later "Log in to GitHub: gh auth login -h github.com $gh_login_flags -w -s $scopes"
 elif gh auth status -h github.com >/dev/null 2>&1; then
   missing=""
   token_scopes="$(gh auth status -h github.com 2>&1 | grep -i 'token scopes' || true)"
@@ -242,10 +249,11 @@ elif gh auth status -h github.com >/dev/null 2>&1; then
   ok "logged in as $(gh api user --jq .login 2>/dev/null || echo '?')"
 else
   info "Opening a browser to log in (HTTPS, scopes: $scopes)..."
-  if gh auth login -h github.com -p https -w -s "$scopes"; then
+  # shellcheck disable=SC2086 # gh_login_flags holds several words
+  if gh auth login -h github.com $gh_login_flags -w -s "$scopes"; then
     ok "logged in"
   else
-    later "Log in to GitHub: gh auth login -h github.com -p https -w -s $scopes"
+    later "Log in to GitHub: gh auth login -h github.com $gh_login_flags -w -s $scopes"
   fi
 fi
 gh_ready=false
