@@ -34,7 +34,19 @@ for installer in "$INSTALLER_DIR"/*.sh; do
   echo "Running vendor installer: $name"
   sh "$installer" || echo "warning: vendor installer failed: $name" >&2
 {{- else }}
+  # Try every installer, then fail if any did, so chezmoi reruns this hook on
+  # the next apply instead of recording it as done.
   echo "Running vendor installer: $name"
-  sh "$installer"
+  if ! sh "$installer"; then
+    echo "error: vendor installer failed: $name" >&2
+    failed="${failed:-}${failed:+ }$name"
+  fi
 {{- end }}
 done
+{{- if ne .chezmoi.os "linux" }}
+
+if [ -n "${failed:-}" ]; then
+  echo "Vendor installers failed: $failed (rerun with: chezmoi apply)" >&2
+  exit 1
+fi
+{{- end }}
