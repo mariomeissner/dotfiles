@@ -247,6 +247,8 @@ check_ssh_github() {
   out=$(ssh -T -o BatchMode=yes -o ConnectTimeout=10 git@github.com 2>&1 || true)
   if printf '%s' "$out" | grep -q "successfully authenticated"; then
     pass "SSH to GitHub works"
+  elif printf '%s' "$out" | grep -q "agent refused operation"; then
+    warn "SSH to GitHub refused by the 1Password agent" "unlock 1Password (or approve its prompt), then ssh -T git@github.com"
   else
     fail "SSH to GitHub failed: $(printf '%s' "$out" | tail -1)" "ssh -T git@github.com; check the key is on GitHub (gh ssh-key list)"
   fi

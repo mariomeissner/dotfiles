@@ -173,13 +173,9 @@ fi
 hash -r
 
 use1p="$(data .use1PasswordSSH)"
-# Match gh's git_protocol in the managed ~/.config/gh/config.yml, or gh auth
-# login rewrites that file. The SSH step below uploads the key itself.
-if [ "$use1p" = true ]; then
-  gh_login_flags="-p ssh --skip-ssh-key"
-else
-  gh_login_flags="-p https"
-fi
+# Match git_protocol in the managed ~/.config/gh/config.yml (always https),
+# or gh auth login rewrites that file. The SSH step uploads the key itself.
+gh_login_flags="-p https --skip-ssh-key"
 sign="$(data .signCommits)"
 touchid="$(data .enableTouchIdSudo)"
 
