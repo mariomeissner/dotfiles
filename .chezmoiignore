@@ -22,6 +22,11 @@ apps/
 .config/zsh/custom/yt-to-gobby.zsh
 {{ end -}}
 
+{{ if not .enableHerdr -}}
+# Herdr is opt-in; skip its config unless enableHerdr is set.
+.config/herdr
+{{ end -}}
+
 {{ if not .signCommits -}}
 # Only needed to verify your own SSH commit signatures.
 .config/git/allowed_signers

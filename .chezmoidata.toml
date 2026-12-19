@@ -15,8 +15,13 @@ hermesYtHost = ""
 # set enableKarabiner = true in this machine's local chezmoi config.
 enableKarabiner = false
 
-# Default cwd for new Herdr panes/tabs; `chezmoi apply` creates it. Override
-# per-machine in local chezmoi config, e.g. herdrDefaultCwd = "~/Projects/myorg".
+# Herdr (agent multiplexer) is opt-in: its installer, config, default folder
+# and agent integrations are skipped unless enableHerdr = true in this
+# machine's local chezmoi config. See README "Herdr" before enabling it.
+enableHerdr = false
+
+# Default cwd for new Herdr panes/tabs; `chezmoi apply` creates it when Herdr
+# is enabled. Override per-machine, e.g. herdrDefaultCwd = "~/Projects/myorg".
 herdrDefaultCwd = "~/Projects"
 
 # Asked for by `chezmoi init` (off by default). See README "1Password".

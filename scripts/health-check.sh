@@ -305,7 +305,9 @@ case "$(uname -s)" in
     echo
     echo "Checking vendor-managed commands..."
     check_vendor_tool claude "$HOME/.local/bin/claude"
-    check_vendor_tool herdr "$HOME/.local/bin/herdr"
+    if [ "$(data .enableHerdr)" = true ]; then
+      check_vendor_tool herdr "$HOME/.local/bin/herdr"
+    fi
     check_vendor_tool codex "$HOME/.local/bin/codex"
     check_vendor_tool grok "$HOME/.local/bin/grok"
     check_vendor_tool omp "$HOME/.local/bin/omp"
@@ -362,9 +364,12 @@ case "$(uname -s)" in
     echo "Checking agent CLIs..."
     # On Omarchy these come from Omarchy itself (agent-accounts wrappers or
     # pacman), so only check that they resolve, not where.
-    for cmd in claude codex herdr; do
+    for cmd in claude codex; do
       require_cmd "$cmd"
     done
+    if [ "$(data .enableHerdr)" = true ]; then
+      require_cmd herdr
+    fi
     for cmd in grok omp; do
       optional_cmd "$cmd"
     done

@@ -344,7 +344,9 @@ fi
 
 # --------------------------------------------------------------------------
 step "Herdr integrations"
-if [ "$applied" != true ]; then
+if [ "$(data .enableHerdr)" != true ]; then
+  info "skipped: enableHerdr is off (see README \"Herdr\")"
+elif [ "$applied" != true ]; then
   info "skipped until the dotfiles are applied"
 elif ! command -v herdr >/dev/null 2>&1; then
   later "Install Herdr (chezmoi apply runs its installer), then rerun this script"
