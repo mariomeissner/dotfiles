@@ -343,6 +343,11 @@ case "$(uname -s)" in
     check_default NSGlobalDomain KeyRepeat 2
     check_default NSGlobalDomain InitialKeyRepeat 15
     check_default com.apple.finder ShowPathbar 1
+    # shellcheck source=lib.sh
+    . "$script_dir/lib.sh"
+    if defaults_need_relogin; then
+      warn "key repeat and press-and-hold were set after this login" "log out and back in (or restart)"
+    fi
 
     echo
     echo "Checking selected apps..."

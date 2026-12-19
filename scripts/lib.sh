@@ -37,3 +37,14 @@ restart_dock() {
 
   echo "Warning: Dock still does not appear to be running."
 }
+
+# Succeeds when scripts/macos-defaults.sh ran after the current login, so key
+# repeat and press-and-hold (read at login) are not active yet.
+defaults_need_relogin() {
+  marker="$HOME/.local/state/dotfiles/macos-defaults-applied"
+  lw_pid="$(pgrep -x loginwindow | head -1)"
+  [ -f "$marker" ] && [ -n "$lw_pid" ] || return 1
+  login_at="$(LC_ALL=C date -j -f '%a %b %d %T %Y' \
+    "$(ps -o lstart= -p "$lw_pid" | tr -s ' ' | sed 's/^ //; s/ $//')" +%s 2>/dev/null)" || return 1
+  [ "$(stat -f %m "$marker")" -gt "$login_at" ]
+}

@@ -407,6 +407,12 @@ if [ "$OS" = Darwin ]; then
   elif [ -d /Applications/Tinycast.app ]; then
     later "Tinycast: open it, grant Accessibility when asked, then Settings > Backup > Settings File: turn on and choose Import"
   fi
+  # Key repeat and press-and-hold only take effect after logging in again.
+  # shellcheck source=scripts/lib.sh disable=SC1091
+  . "$SRC/scripts/lib.sh"
+  if defaults_need_relogin; then
+    later "Log out and back in (or restart) so key repeat and press-and-hold settings take effect"
+  fi
   info "Other one-time app sign-ins and permissions: see README \"Manual setup\"."
 fi
 
