@@ -24,6 +24,7 @@ brew "btop"
 brew "dust"
 brew "dua-cli"
 brew "yazi"
+brew "shellcheck"
 
 # Shell
 brew "starship"
@@ -41,20 +42,21 @@ brew "dockutil"
 
 # Browsers
 cask "google-chrome"
-cask "arc"
-cask "helium-browser"
+# Ardia comes from its project's own tap, not homebrew/cask.
+tap "ardia-browser/tap"
+cask "ardia-browser/tap/ardia"
 
 # Editors
 cask "visual-studio-code"
 cask "cursor"
 
-# Terminals
+# Terminal
 cask "ghostty"
-cask "cmux"
-cask "iterm2"
 
 # Productivity
-cask "raycast"
+# Tinycast: launcher, clipboard history and window management (replaces
+# Raycast and Magnet). Settings: apps/tinycast/settings.json (see README).
+cask "tinycast"
 cask "notion"
 cask "obsidian"
 cask "slack"
@@ -74,9 +76,15 @@ cask "orbstack"
 cask "font-fira-code-nerd-font"
 cask "font-geist-mono-nerd-font"
 cask "font-mononoki-nerd-font"
+# Ghostty's CJK fallback. macOS only ships it as an on-demand download.
+cask "font-biz-udgothic"
+
+# Opt-in entries. run_onchange_10_packages.sh.tmpl sets these variables from
+# chezmoi data (enableKarabiner, enableTouchIdSudo).
+cask "karabiner-elements" if ENV["DOTFILES_KARABINER"] == "1"
+brew "pam-reattach" if ENV["DOTFILES_TOUCH_ID_SUDO"] == "1"
 
 # Manual / future:
-# - Magnet is a Mac App Store app. Install manually for now.
 # - App Store automation can be added later with `mas "App", id: 123`.
 # - Docker Desktop is intentionally omitted; OrbStack is the container app.
-# - Rectangle is intentionally omitted; Magnet is the intended window manager.
+# - Rectangle and Magnet are intentionally omitted; Tinycast handles windows.

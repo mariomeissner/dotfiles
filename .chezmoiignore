@@ -36,8 +36,8 @@ scripts/
 .config/zsh
 
 # macOS-only apps.
-.config/cmux
 .config/karabiner
+.config/tinycast
 
 # Omarchy generates these (theme colors, its tmux-mirroring Herdr keymap);
 # managing them here would fight Omarchy's theme switching and updates.
