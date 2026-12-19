@@ -21,7 +21,12 @@ warn() {
   warnings=$((warnings + 1))
 }
 
-script_dir="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+# mise-managed runtimes (node) are on PATH only in an activated shell.
+if [ -d "$HOME/.local/share/mise/shims" ]; then
+  PATH="$HOME/.local/share/mise/shims:$PATH"
+fi
+
+script_dir="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
 
 # chezmoi data value, e.g. data .use1PasswordSSH -> true/false.
 data() {
@@ -230,7 +235,7 @@ check_1password_agent() {
     pass "1Password SSH agent offers keys"
   fi
   if [ ! -f "$HOME/.ssh/github.pub" ]; then
-    fail "~/.ssh/github.pub missing" "rerun bootstrap.sh (it writes the key from 1Password)"
+    fail "SSH public key ~/.ssh/github.pub missing" "rerun bootstrap.sh (it writes the key from 1Password)"
   fi
 }
 
@@ -315,7 +320,12 @@ case "$(uname -s)" in
 
     echo
     echo "Checking shell startup..."
-    if zsh_err=$(zsh -lic 'echo shell ok' 2>&1 >/dev/null) && [ -z "$zsh_err" ]; then
+    # Start zsh the way a new terminal does (a pty and a TERM); without them,
+    # plugins complain about TERM and zle even though nothing is wrong.
+    zsh_term=$TERM
+    case "$zsh_term" in ''|dumb) zsh_term=xterm-256color ;; esac
+    zsh_err=$(TERM="$zsh_term" script -q /dev/null zsh -lic exit 2>&1 </dev/null | tr -d '\r\b' | sed 's/\^D//g' | grep -v '^[[:space:]]*$' || true)
+    if [ -z "$zsh_err" ]; then
       pass "zsh interactive login shell starts without errors"
     else
       fail "zsh interactive login shell printed errors: $(printf '%s' "$zsh_err" | head -1)" "zsh -lic exit"
