@@ -8,21 +8,31 @@ pass() {
   printf "PASS  %s\n" "$1"
 }
 
+# fail/warn MESSAGE [FIX]: FIX is printed as a suggested next step.
 fail() {
   printf "FAIL  %s\n" "$1"
+  [ -n "${2:-}" ] && printf "      fix: %s\n" "$2"
   failures=$((failures + 1))
 }
 
 warn() {
   printf "WARN  %s\n" "$1"
+  [ -n "${2:-}" ] && printf "      fix: %s\n" "$2"
   warnings=$((warnings + 1))
+}
+
+script_dir="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+
+# chezmoi data value, e.g. data .use1PasswordSSH -> true/false.
+data() {
+  chezmoi execute-template "{{ $1 }}" 2>/dev/null || true
 }
 
 require_cmd() {
   if command -v "$1" >/dev/null 2>&1; then
     pass "command available: $1"
   else
-    fail "missing required command: $1"
+    fail "missing required command: $1" "chezmoi apply (runs brew bundle / omarchy pkg add)"
   fi
 }
 
@@ -30,7 +40,7 @@ optional_cmd() {
   if command -v "$1" >/dev/null 2>&1; then
     pass "optional command available: $1"
   else
-    warn "missing optional/manual command: $1"
+    warn "missing optional/manual command: $1" "chezmoi apply"
   fi
 }
 
@@ -40,7 +50,7 @@ check_vendor_tool() {
   actual_path=$(command -v "$cmd" 2>/dev/null || true)
 
   if [ -z "$actual_path" ]; then
-    fail "missing vendor-managed command: $cmd"
+    fail "missing vendor-managed command: $cmd" "chezmoi apply (reruns the vendor installers)"
     return
   fi
 
@@ -56,7 +66,7 @@ check_vendor_shell_blocks() {
     [ -f "$file" ] || continue
 
     if grep -Eq '^# >>> (Codex|grok) installer >>>$' "$file"; then
-      fail "vendor installer block found in managed shell file: $file"
+      fail "vendor installer block found in managed shell file: $file" "chezmoi apply $file"
     fi
   done
 }
@@ -66,19 +76,19 @@ check_chezmoi_source() {
   actual_source=$(chezmoi source-path 2>/dev/null)
 
   if [ -z "$actual_source" ]; then
-    fail "chezmoi source path could not be read"
+    fail "chezmoi source path could not be read" "chezmoi init (or run bootstrap.sh)"
     return
   fi
 
   if [ ! -d "$actual_source" ]; then
-    fail "chezmoi source path missing: $actual_source"
+    fail "chezmoi source path missing: $actual_source" "run bootstrap.sh to clone it"
     return
   fi
 
   if [ "$actual_source" = "$expected_source" ]; then
     pass "chezmoi source path points to this repo"
   else
-    fail "chezmoi source path expected $expected_source, got $actual_source"
+    fail "chezmoi source path expected $expected_source, got $actual_source" "run the health check from the chezmoi source: sh \"\$(chezmoi source-path)/scripts/health-check.sh\""
   fi
 }
 
@@ -90,7 +100,7 @@ check_default() {
   if [ "$actual" = "$expected" ]; then
     pass "$domain $key = $expected"
   else
-    fail "$domain $key expected $expected, got ${actual:-<unset>}"
+    fail "$domain $key expected $expected, got ${actual:-<unset>}" "sh scripts/macos-defaults.sh"
   fi
 }
 
@@ -100,7 +110,7 @@ check_app() {
   if [ -d "$app_path" ]; then
     pass "app installed: $app_name"
   else
-    warn "app missing/manual: $app_name"
+    warn "app missing/manual: $app_name" "chezmoi apply (runs brew bundle)"
   fi
 }
 
@@ -121,7 +131,7 @@ check_yt_to_gobby() {
 
   zsh_cfg="$HOME/.config/zsh/custom/yt-to-gobby.zsh"
   if [ ! -f "$zsh_cfg" ]; then
-    fail "yt-to-gobby installed but missing $zsh_cfg"
+    fail "yt-to-gobby installed but missing $zsh_cfg" "chezmoi apply"
     return
   fi
 
@@ -131,7 +141,7 @@ check_yt_to_gobby() {
       | head -1
   )
   if [ -z "$host" ]; then
-    fail "yt-to-gobby enabled but HERMES_YT_HOST is empty; set hermesYtHost in ~/.config/chezmoi/chezmoi.toml"
+    fail "yt-to-gobby enabled but HERMES_YT_HOST is empty" "set hermesYtHost under [data] in ~/.config/chezmoi/chezmoi.toml, then chezmoi apply"
     return
   fi
 
@@ -150,7 +160,7 @@ check_herdr_cwd() {
       | head -1
   )
   if [ -z "$new_cwd" ]; then
-    fail "herdr config missing new_cwd in [terminal]"
+    fail "herdr config missing new_cwd in [terminal]" "chezmoi apply ~/.config/herdr/config.toml"
     return
   fi
 
@@ -158,8 +168,112 @@ check_herdr_cwd() {
   if [ -d "$expanded" ]; then
     pass "herdr new_cwd exists: $new_cwd"
   else
-    fail "herdr new_cwd missing on disk: $new_cwd"
+    fail "herdr new_cwd missing on disk: $new_cwd" "mkdir -p $new_cwd"
   fi
+}
+
+check_chezmoi_status() {
+  if ! status_out=$(chezmoi status 2>&1); then
+    fail "chezmoi status failed: $(printf '%s' "$status_out" | tail -1)" "chezmoi init, then chezmoi diff"
+    return
+  fi
+  pending=$(printf '%s' "$status_out" | grep -c . || true)
+  if [ "$pending" = 0 ]; then
+    pass "chezmoi status is empty"
+  else
+    warn "chezmoi has $pending pending change(s)" "chezmoi diff, then chezmoi apply"
+  fi
+}
+
+check_git_identity() {
+  name=$(git config --global user.name 2>/dev/null || true)
+  email=$(git config --global user.email 2>/dev/null || true)
+  case "$name|$email" in
+    "|"* | *"|" )
+      fail "Git identity is not set" "chezmoi init, then chezmoi apply ~/.gitconfig"
+      ;;
+    "Git user name|"* | *"|Git user email")
+      fail "Git identity is a placeholder ($name <$email>)" "chezmoi init (asks again), then chezmoi apply ~/.gitconfig"
+      ;;
+    *)
+      pass "Git identity: $name <$email>"
+      here=$(git config user.email 2>/dev/null || true)
+      if [ -n "$here" ] && [ "$here" != "$email" ]; then
+        printf "INFO  Git uses %s in %s\n" "$here" "$(pwd)"
+      fi
+      ;;
+  esac
+}
+
+check_gh_login() {
+  if ! command -v gh >/dev/null 2>&1; then
+    return
+  fi
+  if gh auth status -h github.com >/dev/null 2>&1; then
+    pass "gh is logged in to github.com"
+  else
+    fail "gh is not logged in" "gh auth login -h github.com -p https -w -s admin:public_key"
+  fi
+}
+
+check_1password_agent() {
+  [ "$(data .use1PasswordSSH)" = true ] || return 0
+  case "$(uname -s)" in
+    Darwin) sock="$HOME/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock" ;;
+    *) sock="$HOME/.1password/agent.sock" ;;
+  esac
+  if [ ! -S "$sock" ]; then
+    fail "1Password SSH agent socket missing" "1Password > Settings > Developer > Use the SSH agent"
+  elif ! SSH_AUTH_SOCK="$sock" ssh-add -l >/dev/null 2>&1; then
+    fail "1Password SSH agent has no keys (or 1Password is locked)" "unlock 1Password and add an SSH Key item"
+  else
+    pass "1Password SSH agent offers keys"
+  fi
+  if [ ! -f "$HOME/.ssh/github.pub" ]; then
+    fail "~/.ssh/github.pub missing" "rerun bootstrap.sh (it writes the key from 1Password)"
+  fi
+}
+
+check_ssh_github() {
+  if [ "$(data .use1PasswordSSH)" != true ] && [ ! -f "$HOME/.ssh/id_ed25519" ]; then
+    warn "no SSH key for GitHub (HTTPS via gh still works)" "turn on use1PasswordSSH (chezmoi init --prompt) or see README \"GitHub SSH key\""
+    return
+  fi
+  out=$(ssh -T -o BatchMode=yes -o ConnectTimeout=10 git@github.com 2>&1 || true)
+  if printf '%s' "$out" | grep -q "successfully authenticated"; then
+    pass "SSH to GitHub works"
+  else
+    fail "SSH to GitHub failed: $(printf '%s' "$out" | tail -1)" "ssh -T git@github.com; check the key is on GitHub (gh ssh-key list)"
+  fi
+}
+
+check_agent_guidelines() {
+  if out=$(sh "$script_dir/agent-guidelines.sh" --check 2>&1); then
+    pass "AI guidelines in sync"
+  else
+    fail "AI guidelines drift:" "sh scripts/agent-guidelines.sh (backs up files it did not write)"
+    printf '%s\n' "$out" | grep -v '^ok' | sed 's/^/      /'
+  fi
+}
+
+check_touch_id() {
+  [ "$(data .enableTouchIdSudo)" = true ] || return 0
+  if grep -q '^auth.*pam_tid.so' /etc/pam.d/sudo_local 2>/dev/null; then
+    pass "Touch ID for sudo enabled"
+  else
+    warn "enableTouchIdSudo is on but /etc/pam.d/sudo_local has no pam_tid.so" "rerun bootstrap.sh"
+  fi
+}
+
+check_common() {
+  echo
+  echo "Checking identity, GitHub and agents..."
+  check_chezmoi_status
+  check_git_identity
+  check_gh_login
+  check_1password_agent
+  check_ssh_github
+  check_agent_guidelines
 }
 
 case "$(uname -s)" in
@@ -169,10 +283,10 @@ case "$(uname -s)" in
       require_cmd "$cmd"
     done
 
-    if [ -f /opt/homebrew/share/antidote/antidote.zsh ]; then
+    if [ -f "${HOMEBREW_PREFIX:-/opt/homebrew}/share/antidote/antidote.zsh" ]; then
       pass "antidote Homebrew script available"
     else
-      fail "missing required Homebrew antidote script"
+      fail "missing required Homebrew antidote script" "chezmoi apply (runs brew bundle)"
     fi
 
     check_chezmoi_source
@@ -199,11 +313,12 @@ case "$(uname -s)" in
 
     echo
     echo "Checking shell startup..."
-    if zsh -lic 'echo shell ok' >/dev/null 2>&1; then
-      pass "zsh interactive login shell starts"
+    if zsh_err=$(zsh -lic 'echo shell ok' 2>&1 >/dev/null) && [ -z "$zsh_err" ]; then
+      pass "zsh interactive login shell starts without errors"
     else
-      fail "zsh interactive login shell failed"
+      fail "zsh interactive login shell printed errors: $(printf '%s' "$zsh_err" | head -1)" "zsh -lic exit"
     fi
+    check_touch_id
 
     echo
     echo "Checking selected macOS defaults..."
@@ -218,16 +333,18 @@ case "$(uname -s)" in
     echo
     echo "Checking selected apps..."
     check_app "/Applications/Google Chrome.app"
+    check_app "/Applications/Ardia.app"
     check_app "/Applications/Cursor.app"
     check_app "/Applications/Visual Studio Code.app"
     check_app "/Applications/Ghostty.app"
-    check_app "/Applications/iTerm.app"
-    check_app "/Applications/Raycast.app"
+    check_app "/Applications/Tinycast.app"
+    check_app "/Applications/1Password.app"
     check_app "/Applications/Notion.app"
     check_app "/Applications/Slack.app"
     check_app "/Applications/Obsidian.app"
     check_app "/Applications/OrbStack.app"
 
+    check_common
     ;;
   Linux)
     echo "Checking required commands..."
@@ -257,15 +374,16 @@ case "$(uname -s)" in
     if bash -lic 'echo shell ok' >/dev/null 2>&1; then
       pass "bash interactive login shell starts"
     else
-      fail "bash interactive login shell failed"
+      fail "bash interactive login shell failed" "bash -lic exit"
     fi
 
     if ssh -G github.com >/dev/null 2>&1; then
       pass "ssh config parses"
     else
-      fail "ssh config failed to parse (ssh -G github.com)"
+      fail "ssh config failed to parse (ssh -G github.com)" "ssh -G github.com"
     fi
 
+    check_common
     ;;
 esac
 
