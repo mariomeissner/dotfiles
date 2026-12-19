@@ -2,6 +2,7 @@
 set -eu
 
 script_dir="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+# shellcheck source=lib.sh
 . "$script_dir/lib.sh"
 
 # Ensure Homebrew-installed tools are on PATH (e.g. on first apply, when the

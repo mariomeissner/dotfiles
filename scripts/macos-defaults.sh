@@ -4,6 +4,7 @@ set -eu
 echo "Applying macOS defaults..."
 
 script_dir="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+# shellcheck source=lib.sh
 . "$script_dir/lib.sh"
 
 ###############################################################################
