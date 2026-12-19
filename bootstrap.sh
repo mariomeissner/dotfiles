@@ -177,6 +177,52 @@ sign="$(data .signCommits)"
 touchid="$(data .enableTouchIdSudo)"
 
 # --------------------------------------------------------------------------
+# Signing in to GitHub is easiest once the password manager and browser work,
+# and the 1Password SSH key is set up in the same visit to the app.
+if [ "$use1p" = true ]; then
+  if [ "$OS" = Darwin ]; then
+    sock="$HOME/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
+  else
+    sock="$HOME/.1password/agent.sock"
+  fi
+fi
+agent_keys() {
+  [ -n "${sock:-}" ] || return 0
+  SSH_AUTH_SOCK="$sock" ssh-add -L 2>/dev/null | grep -v '^The agent has no identities' || true
+}
+
+need_gh=false
+command -v gh >/dev/null 2>&1 && ! gh auth status -h github.com >/dev/null 2>&1 && need_gh=true
+need_key=false
+[ "$use1p" = true ] && [ -z "$(agent_keys)" ] && need_key=true
+
+if [ "$need_gh" = true ] || [ "$need_key" = true ]; then
+  step "1Password and browser"
+  instructions="Before the GitHub login:
+  1. Open 1Password and sign in.
+  2. Set up your browser and install its 1Password extension, so you can
+     sign in to GitHub there."
+  if [ "$need_key" = true ]; then
+    instructions="$instructions
+  3. 1Password > Settings > Developer: turn on \"Use the SSH agent\".
+     For background agents, ask approval per application (not per terminal
+     session) and remember approval until 1Password locks.
+  4. New Item > SSH Key > Add Private Key > Generate New Key (Ed25519).
+     Title it e.g. \"GitHub\"."
+  fi
+  pause "$instructions" || later "Finish setting up 1Password and your browser, then rerun this script"
+  if [ "$need_key" = true ]; then
+    while [ -z "$(agent_keys)" ]; do
+      pause "The 1Password SSH agent still offers no keys at:
+  $sock
+Check that 1Password is unlocked, the SSH agent is on, and an SSH Key item exists." || break
+    done
+  fi
+else
+  ok "1Password and GitHub are already set up"
+fi
+
+# --------------------------------------------------------------------------
 step "GitHub CLI login"
 scopes="admin:public_key"
 [ "$sign" = true ] && scopes="$scopes,admin:ssh_signing_key"
@@ -225,24 +271,6 @@ fi
 key_body() { awk '{print $1" "$2}' "$1"; }
 
 if [ "$use1p" = true ]; then
-  if [ "$OS" = Darwin ]; then
-    sock="$HOME/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
-  else
-    sock="$HOME/.1password/agent.sock"
-  fi
-  agent_keys() { SSH_AUTH_SOCK="$sock" ssh-add -L 2>/dev/null | grep -v '^The agent has no identities' || true; }
-
-  while [ -z "$(agent_keys)" ]; do
-    pause "1Password SSH agent: no keys found at:
-  $sock
-  1. Open 1Password and sign in.
-  2. Settings > Developer: turn on \"Use the SSH agent\".
-     Recommended for background agents: under \"Ask approval for each new\",
-     choose \"application\", and remember approval until 1Password locks.
-  3. New Item > SSH Key > Add Private Key > Generate New Key (Ed25519).
-     Title it e.g. \"GitHub\"." || break
-  done
-
   keys="$(agent_keys)"
   if [ -z "$keys" ]; then
     later "Set up the 1Password SSH agent and an SSH key, then rerun this script"

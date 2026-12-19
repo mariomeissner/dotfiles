@@ -55,15 +55,18 @@ checks whether it is already done and skips or resumes.
    commits, and use Touch ID for sudo.
 4. `chezmoi status`, an optional full diff, and a confirmation before
    `chezmoi apply`. Apply installs Homebrew, the Brewfile and the agent CLIs.
-5. `gh auth login` with the `admin:public_key` scope that uploading SSH keys
+5. One pause for 1Password: sign in, set up your browser and its 1Password
+   extension, and (with `use1PasswordSSH`) turn on the SSH agent and create a
+   key.
+6. `gh auth login` with the `admin:public_key` scope that uploading SSH keys
    needs.
-6. SSH for GitHub. It adds GitHub's host keys, and with `use1PasswordSSH` it
+7. SSH for GitHub. It adds GitHub's host keys, and with `use1PasswordSSH` it
    writes the 1Password key's public half to `~/.ssh/github.pub` and adds it
    to GitHub.
-7. Claude Code settings and the shared AI guidelines.
-8. Herdr's agent integrations, after the Claude seed.
-9. Touch ID for sudo, if enabled (you approve the sudo step).
-10. The health check, then a list of what is left for you.
+8. Claude Code settings and the shared AI guidelines.
+9. Herdr's agent integrations, after the Claude seed.
+10. Touch ID for sudo, if enabled (you approve the sudo step).
+11. The health check, then a list of what is left for you.
 
 It pauses with instructions when it needs you, for example to sign in to
 1Password. On Linux it skips the macOS steps.
