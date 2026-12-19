@@ -1,6 +1,9 @@
 # Keep login-shell path setup in ~/.zprofile. This file is for interactive zsh.
 
-# History
+# History (macOS's /etc/zshrc defaults to 2000 lines in memory, 1000 saved)
+HISTFILE="${HISTFILE:-$HOME/.zsh_history}"
+HISTSIZE=100000
+SAVEHIST=100000
 setopt INC_APPEND_HISTORY
 setopt HIST_IGNORE_DUPS
 setopt HIST_IGNORE_ALL_DUPS
