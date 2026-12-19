@@ -42,7 +42,19 @@ pause() {
   [ "$reply" != "skip" ]
 }
 
+# Ask for the password once and keep sudo's timestamp fresh until the script
+# ends, so Homebrew, cask packages and the Touch ID step don't ask again.
+SUDO_KEEPALIVE_PID=""
+sudo_once() {
+  [ -n "$SUDO_KEEPALIVE_PID" ] && return 0
+  info "Some steps need administrator rights: enter your password once."
+  sudo -v || return 1
+  ( while kill -0 "$$" 2>/dev/null; do sudo -n true 2>/dev/null; sleep 50; done ) &
+  SUDO_KEEPALIVE_PID=$!
+}
+
 finish() {
+  [ -n "$SUDO_KEEPALIVE_PID" ] && kill "$SUDO_KEEPALIVE_PID" 2>/dev/null
   step "What's left for you"
   if [ "${#LEFT[@]}" -eq 0 ]; then
     info "Nothing. Open a new terminal to load the new shell setup."
@@ -145,6 +157,7 @@ else
   info "Applying installs Homebrew, the Brewfile apps and the agent CLIs, and"
   info "may ask for your password. Live files that differ are overwritten."
   if ask "Apply now?"; then
+    [ "$OS" = Darwin ] && sudo_once
     if chezmoi apply; then
       applied=true
       ok "applied"
@@ -174,7 +187,7 @@ elif gh auth status -h github.com >/dev/null 2>&1; then
   missing=""
   token_scopes="$(gh auth status -h github.com 2>&1 | grep -i 'token scopes' || true)"
   for scope in ${scopes//,/ }; do
-    printf '%s' "$token_scopes" | grep -q "$scope" || missing="$missing${missing:+,}$scope"
+    grep -q "$scope" <<<"$token_scopes" || missing="$missing${missing:+,}$scope"
   done
   if [ -n "$missing" ]; then
     info "Adding missing token scopes: $missing"
@@ -235,8 +248,8 @@ if [ "$use1p" = true ]; then
     later "Set up the 1Password SSH agent and an SSH key, then rerun this script"
   else
     pub="$HOME/.ssh/github.pub"
-    if [ -f "$pub" ] && printf '%s\n' "$keys" | grep -qF "$(key_body "$pub")"; then
-      ok "~/.ssh/github.pub matches a key in 1Password"
+    if [ -f "$pub" ] && grep -qF "$(key_body "$pub")" <<<"$keys"; then
+      ok "the public key in ~/.ssh/github.pub matches a key in 1Password"
     else
       count="$(printf '%s\n' "$keys" | wc -l | tr -d ' ')"
       choice=1
@@ -253,14 +266,16 @@ if [ "$use1p" = true ]; then
 
     if [ -f "$pub" ] && [ "$gh_ready" = true ]; then
       title="$(scutil --get ComputerName 2>/dev/null || hostname -s) (1Password)"
-      if gh api user/keys --jq '.[].key' | grep -qF "$(key_body "$pub")"; then
+      auth_keys="$(gh api user/keys --jq '.[].key' || true)"
+      if grep -qF "$(key_body "$pub")" <<<"$auth_keys"; then
         ok "GitHub already has it as an authentication key"
       else
         gh ssh-key add "$pub" --type authentication --title "$title"
         ok "added it to GitHub as an authentication key"
       fi
       if [ "$sign" = true ]; then
-        if gh api user/ssh_signing_keys --jq '.[].key' | grep -qF "$(key_body "$pub")"; then
+        signing_keys="$(gh api user/ssh_signing_keys --jq '.[].key' || true)"
+        if grep -qF "$(key_body "$pub")" <<<"$signing_keys"; then
           ok "GitHub already has it as a signing key"
         else
           gh ssh-key add "$pub" --type signing --title "$title"
@@ -283,7 +298,7 @@ fi
 if [ "$use1p" = true ] || [ -f "$HOME/.ssh/id_ed25519" ]; then
   # ssh -T exits 1 even on success, so check its message instead.
   ssh_out="$(ssh -T -o BatchMode=yes -o ConnectTimeout=10 git@github.com 2>&1 || true)"
-  if printf '%s' "$ssh_out" | grep -q "successfully authenticated"; then
+  if grep -q "successfully authenticated" <<<"$ssh_out"; then
     ok "ssh -T git@github.com works"
   else
     later "SSH to GitHub does not work yet: check with ssh -T git@github.com"
@@ -346,6 +361,7 @@ if [ "$OS" = Darwin ] && [ "$touchid" = true ]; then
     info "This writes $pam_file with sudo:"
     printf '%s\n' "$content" | sed 's/^/      /'
     if ask "Enable Touch ID for sudo now?"; then
+      sudo_once
       printf '%s\n' "$content" | sudo tee "$pam_file" >/dev/null
       ok "enabled (new terminals: sudo asks for Touch ID)"
     else
