@@ -14,5 +14,28 @@
   },
   "calendar": {
     "menuBar": "meetingTitle"
+  },
+  "windowManagement": {
+    "enabled": true,
+    "shortcuts": {
+      "left-half": "ctrl+option+left",
+      "right-half": "ctrl+option+right",
+      "top-half": "ctrl+option+up",
+      "bottom-half": "ctrl+option+down",
+      "top-left-quarter": "ctrl+option+u",
+      "top-right-quarter": "ctrl+option+i",
+      "bottom-left-quarter": "ctrl+option+j",
+      "bottom-right-quarter": "ctrl+option+k",
+      "first-third": "ctrl+option+d",
+      "center-third": "ctrl+option+f",
+      "last-third": "ctrl+option+g",
+      "first-two-thirds": "ctrl+option+e",
+      "last-two-thirds": "ctrl+option+t",
+      "maximize": "ctrl+option+return",
+      "center": "ctrl+option+c",
+      "restore": "ctrl+option+delete",
+      "next-display": "ctrl+option+cmd+right",
+      "previous-display": "ctrl+option+cmd+left"
+    }
   }
 }

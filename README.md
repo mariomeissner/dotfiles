@@ -463,11 +463,13 @@ stay strict JSON (no comments).
 
 Current choices: Option+Space opens the launcher, clipboard history keeps 30
 days and skips password managers, no menu bar icon, and the next meeting title
-in the menu bar. Window shortcuts will follow Magnet's layout (Ctrl+Option +
-arrows for halves, U/I/J/K quarters, D/F/G thirds, E/T two-thirds, Return to
-maximise, C to center, Delete to restore). They are added once Tinycast has
-written its full settings file, because its window command IDs are not
-documented.
+in the menu bar. Window shortcuts follow Magnet's layout, which Tinycast
+replaces: Ctrl+Option + arrows for halves, U/I/J/K quarters, D/F/G thirds,
+E/T two-thirds, Return to maximise, C to center, Delete to restore, and
+Ctrl+Option+Cmd + Left/Right to move to the previous/next display. Command
+names come from Tinycast's `WindowCommand.swift`; a command the file leaves
+out of `windowManagement.shortcuts` is unbound. Tinycast needs Accessibility
+permission (System Settings > Privacy & Security) to move windows.
 
 ## Herdr
 
