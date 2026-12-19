@@ -4,6 +4,8 @@ AGENTS.md
 Brewfile
 packages-linux.txt
 scripts/
+# App settings that chezmoi links to in place (see README "Tinycast").
+apps/
 
 # Coding-agent CLI state is intentionally not managed by chezmoi. Use seed
 # scripts for new-machine bootstrap, then let the tools, plugins, and Herdr own

@@ -1,0 +1,18 @@
+{
+  "general": {
+    "launcherShortcut": "option+space",
+    "showInMenuBar": false
+  },
+  "clipboard": {
+    "enabled": true,
+    "retentionDays": 30,
+    "disabledApps": [
+      "com.1password.1password",
+      "com.apple.keychainaccess",
+      "com.apple.Passwords"
+    ]
+  },
+  "calendar": {
+    "menuBar": "meetingTitle"
+  }
+}
