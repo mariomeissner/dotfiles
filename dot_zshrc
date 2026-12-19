@@ -76,8 +76,8 @@ esac
 export EDITOR="vim"
 
 # Aliases
-if [ -f "$HOME/.config/zsh/aliases.zsh" ]; then
-  . "$HOME/.config/zsh/aliases.zsh"
+if [ -f "$HOME/.config/shell/aliases.sh" ]; then
+  . "$HOME/.config/shell/aliases.sh"
 fi
 
 # Custom machine/workflow modules

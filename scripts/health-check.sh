@@ -162,69 +162,112 @@ check_herdr_cwd() {
   fi
 }
 
-echo "Checking required commands..."
-for cmd in brew chezmoi git gh rg fd fzf bat eza zoxide starship uv mise node pnpm delta direnv just hyperfine btop dust dua yazi; do
-  require_cmd "$cmd"
-done
+case "$(uname -s)" in
+  Darwin)
+    echo "Checking required commands..."
+    for cmd in brew chezmoi git gh rg fd fzf bat eza zoxide starship uv mise node pnpm delta direnv just hyperfine btop dust dua yazi; do
+      require_cmd "$cmd"
+    done
 
-if [ -f /opt/homebrew/share/antidote/antidote.zsh ]; then
-  pass "antidote Homebrew script available"
-else
-  fail "missing required Homebrew antidote script"
-fi
+    if [ -f /opt/homebrew/share/antidote/antidote.zsh ]; then
+      pass "antidote Homebrew script available"
+    else
+      fail "missing required Homebrew antidote script"
+    fi
 
-check_chezmoi_source
+    check_chezmoi_source
 
-echo
-echo "Checking managed app config..."
-check_yt_to_gobby
-check_herdr_cwd
+    echo
+    echo "Checking managed app config..."
+    check_yt_to_gobby
+    check_herdr_cwd
 
-echo
-echo "Checking optional commands..."
-for cmd in mas dockutil; do
-  optional_cmd "$cmd"
-done
+    echo
+    echo "Checking optional commands..."
+    for cmd in mas dockutil; do
+      optional_cmd "$cmd"
+    done
 
-echo
-echo "Checking vendor-managed commands..."
-check_vendor_tool claude "$HOME/.local/bin/claude"
-check_vendor_tool herdr "$HOME/.local/bin/herdr"
-check_vendor_tool codex "$HOME/.local/bin/codex"
-check_vendor_tool grok "$HOME/.local/bin/grok"
-check_vendor_tool omp "$HOME/.local/bin/omp"
-check_vendor_shell_blocks
+    echo
+    echo "Checking vendor-managed commands..."
+    check_vendor_tool claude "$HOME/.local/bin/claude"
+    check_vendor_tool herdr "$HOME/.local/bin/herdr"
+    check_vendor_tool codex "$HOME/.local/bin/codex"
+    check_vendor_tool grok "$HOME/.local/bin/grok"
+    check_vendor_tool omp "$HOME/.local/bin/omp"
+    check_vendor_shell_blocks
 
-echo
-echo "Checking shell startup..."
-if zsh -lic 'echo shell ok' >/dev/null 2>&1; then
-  pass "zsh interactive login shell starts"
-else
-  fail "zsh interactive login shell failed"
-fi
+    echo
+    echo "Checking shell startup..."
+    if zsh -lic 'echo shell ok' >/dev/null 2>&1; then
+      pass "zsh interactive login shell starts"
+    else
+      fail "zsh interactive login shell failed"
+    fi
 
-echo
-echo "Checking selected macOS defaults..."
-check_default com.apple.dock orientation left
-check_default com.apple.dock autohide 1
-check_default com.apple.dock tilesize 41
-check_default NSGlobalDomain ApplePressAndHoldEnabled 0
-check_default NSGlobalDomain KeyRepeat 2
-check_default NSGlobalDomain InitialKeyRepeat 15
-check_default com.apple.finder ShowPathbar 1
+    echo
+    echo "Checking selected macOS defaults..."
+    check_default com.apple.dock orientation left
+    check_default com.apple.dock autohide 1
+    check_default com.apple.dock tilesize 41
+    check_default NSGlobalDomain ApplePressAndHoldEnabled 0
+    check_default NSGlobalDomain KeyRepeat 2
+    check_default NSGlobalDomain InitialKeyRepeat 15
+    check_default com.apple.finder ShowPathbar 1
 
-echo
-echo "Checking selected apps..."
-check_app "/Applications/Google Chrome.app"
-check_app "/Applications/Cursor.app"
-check_app "/Applications/Visual Studio Code.app"
-check_app "/Applications/Ghostty.app"
-check_app "/Applications/iTerm.app"
-check_app "/Applications/Raycast.app"
-check_app "/Applications/Notion.app"
-check_app "/Applications/Slack.app"
-check_app "/Applications/Obsidian.app"
-check_app "/Applications/OrbStack.app"
+    echo
+    echo "Checking selected apps..."
+    check_app "/Applications/Google Chrome.app"
+    check_app "/Applications/Cursor.app"
+    check_app "/Applications/Visual Studio Code.app"
+    check_app "/Applications/Ghostty.app"
+    check_app "/Applications/iTerm.app"
+    check_app "/Applications/Raycast.app"
+    check_app "/Applications/Notion.app"
+    check_app "/Applications/Slack.app"
+    check_app "/Applications/Obsidian.app"
+    check_app "/Applications/OrbStack.app"
+
+    ;;
+  Linux)
+    echo "Checking required commands..."
+    for cmd in omarchy chezmoi git gh rg fd fzf bat eza zoxide starship uv mise pnpm delta direnv just hyperfine btop dust dua yazi; do
+      require_cmd "$cmd"
+    done
+
+    check_chezmoi_source
+
+    echo
+    echo "Checking managed app config..."
+    check_yt_to_gobby
+
+    echo
+    echo "Checking agent CLIs..."
+    # On Omarchy these come from Omarchy itself (agent-accounts wrappers or
+    # pacman), so only check that they resolve, not where.
+    for cmd in claude codex herdr; do
+      require_cmd "$cmd"
+    done
+    for cmd in grok omp; do
+      optional_cmd "$cmd"
+    done
+
+    echo
+    echo "Checking shell startup..."
+    if bash -lic 'echo shell ok' >/dev/null 2>&1; then
+      pass "bash interactive login shell starts"
+    else
+      fail "bash interactive login shell failed"
+    fi
+
+    if ssh -G github.com >/dev/null 2>&1; then
+      pass "ssh config parses"
+    else
+      fail "ssh config failed to parse (ssh -G github.com)"
+    fi
+
+    ;;
+esac
 
 echo
 echo "Health check complete: $failures failure(s), $warnings warning(s)."

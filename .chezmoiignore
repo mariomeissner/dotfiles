@@ -2,6 +2,7 @@
 README.md
 AGENTS.md
 Brewfile
+packages-linux.txt
 scripts/
 
 # Coding-agent CLI state is intentionally not managed by chezmoi. Use seed
@@ -20,4 +21,27 @@ scripts/
 {{ if not .enableKarabiner -}}
 # Karabiner JIS remaps are opt-in; skip them unless enableKarabiner is set.
 .config/karabiner
+{{ end -}}
+
+{{ if eq .chezmoi.os "darwin" -}}
+# The bash layer is for Omarchy Linux only; macOS uses zsh.
+.bashrc
+{{ end -}}
+
+{{ if eq .chezmoi.os "linux" -}}
+# Omarchy Linux stays on bash, so the zsh setup is macOS-only.
+.zprofile
+.zshrc
+.zsh_plugins.txt
+.config/zsh
+
+# macOS-only apps.
+.config/cmux
+.config/karabiner
+
+# Omarchy generates these (theme colors, its tmux-mirroring Herdr keymap);
+# managing them here would fight Omarchy's theme switching and updates.
+.config/ghostty
+.config/starship.toml
+.config/herdr
 {{ end -}}

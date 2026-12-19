@@ -1,6 +1,9 @@
 # Shared SSH client defaults managed by chezmoi.
 # Keep private hosts, raw IPs, and machine-specific overrides in ~/.ssh/config.local.
 
+# UseKeychain is Apple-only; Linux OpenSSH rejects the whole file without this.
+IgnoreUnknown UseKeychain
+
 Include ~/.orbstack/ssh/config
 Include ~/.ssh/config.local
 

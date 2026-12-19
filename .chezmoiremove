@@ -1,0 +1,2 @@
+# Moved to ~/.config/shell/aliases.sh so bash and zsh share one alias file.
+.config/zsh/aliases.zsh

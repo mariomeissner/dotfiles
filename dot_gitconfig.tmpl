@@ -14,7 +14,7 @@
 	defaultBranch = main
 
 [core]
-	editor = vim
+	editor = {{ if eq .chezmoi.os "linux" }}nvim{{ else }}vim{{ end }}
 	autocrlf = input
 	pager = delta
 
@@ -57,6 +57,8 @@
 
 [pull]
 	ff = only
+	# Explicit so it beats Omarchy's pull.rebase=true in ~/.config/git/config.
+	rebase = false
 
 [push]
 	default = current

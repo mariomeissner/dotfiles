@@ -1,0 +1,24 @@
+# Official Arch packages for Omarchy Linux, installed by
+# run_onchange_10_packages.sh.tmpl via `omarchy pkg add` whenever this list
+# changes. One package per line; blank lines and # comments are ignored.
+# Omarchy already ships git, gh, rg, fd, fzf, bat, eza, zoxide, starship, uv,
+# mise, btop, and tmux.
+
+chezmoi
+
+# Git and dev workflow
+git-delta
+direnv
+just
+hyperfine
+
+# Files and disk
+yazi
+dust
+dua-cli
+tree
+wget
+
+# JavaScript and media
+pnpm
+yt-dlp

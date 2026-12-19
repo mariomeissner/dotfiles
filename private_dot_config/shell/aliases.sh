@@ -1,7 +1,12 @@
+# Shared by zsh (macOS) and bash (Omarchy Linux); keep it POSIX-compatible.
+
 # Listings
 alias ll="eza -la"
 alias la="eza -a"
-alias lt="eza --tree"
+# Omarchy ships a richer lt (eza tree with git status); keep it there.
+if [ -z "${OMARCHY_PATH:-}" ]; then
+  alias lt="eza --tree"
+fi
 
 # Navigation
 alias md="mkdir -p"

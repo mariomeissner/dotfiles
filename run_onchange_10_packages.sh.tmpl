@@ -1,0 +1,33 @@
+{{ if eq .chezmoi.os "darwin" -}}
+#!/bin/sh
+set -eu
+
+# Brewfile checksum: {{ include "Brewfile" | sha256sum }}
+
+if [ -x /opt/homebrew/bin/brew ]; then
+  eval "$(/opt/homebrew/bin/brew shellenv)"
+elif [ -x /usr/local/bin/brew ]; then
+  eval "$(/usr/local/bin/brew shellenv)"
+fi
+
+export HOMEBREW_NO_AUTO_UPDATE=1
+
+BREWFILE="{{ .chezmoi.sourceDir }}/Brewfile"
+echo "Running brew bundle with $BREWFILE"
+brew bundle --file "$BREWFILE"
+{{ else if eq .chezmoi.os "linux" -}}
+#!/bin/sh
+set -eu
+
+# Linux package list checksum: {{ include "packages-linux.txt" | sha256sum }}
+
+if ! command -v omarchy >/dev/null 2>&1; then
+  echo "omarchy command not found; skipping Linux package install."
+  exit 0
+fi
+
+PACKAGES=$(sed -e 's/#.*//' -e 's/[[:space:]]//g' "{{ .chezmoi.sourceDir }}/packages-linux.txt" | grep -v '^$' | tr '\n' ' ')
+echo "Installing Linux packages: $PACKAGES"
+# shellcheck disable=SC2086
+omarchy pkg add $PACKAGES
+{{ end -}}

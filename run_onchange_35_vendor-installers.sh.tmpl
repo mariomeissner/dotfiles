@@ -18,6 +18,23 @@ fi
 
 for installer in "$INSTALLER_DIR"/*.sh; do
   [ -e "$installer" ] || continue
-  echo "Running vendor installer: $(basename "$installer" .sh)"
+  name=$(basename "$installer" .sh)
+{{- if eq .chezmoi.os "linux" }}
+  # On Omarchy, claude, codex, and herdr come from Omarchy (agent-accounts
+  # wrappers or pacman). Only bootstrap tools that are missing entirely, and
+  # keep going if a vendor has no Linux build for this architecture.
+  case "$name" in
+    claude-code) cmd=claude ;;
+    *) cmd=$name ;;
+  esac
+  if command -v "$cmd" >/dev/null 2>&1; then
+    echo "Skipping vendor installer: $name ($cmd already provided at $(command -v "$cmd"))"
+    continue
+  fi
+  echo "Running vendor installer: $name"
+  sh "$installer" || echo "warning: vendor installer failed: $name" >&2
+{{- else }}
+  echo "Running vendor installer: $name"
   sh "$installer"
+{{- end }}
 done
