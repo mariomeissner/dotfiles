@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+
+# Regenerate each agent's guidelines when the shared or local file changes.
+# Shared guidelines checksum: {{ include "private_dot_config/agents/AGENTS.md" | sha256sum }}
+{{- $local := joinPath .chezmoi.homeDir ".config/agents/local.md" }}
+# Local guidelines checksum: {{ if stat $local }}{{ include $local | sha256sum }}{{ else }}none{{ end }}
+# Script checksum: {{ include "scripts/agent-guidelines.sh" | sha256sum }}
+
+sh "{{ .chezmoi.sourceDir }}/scripts/agent-guidelines.sh"
