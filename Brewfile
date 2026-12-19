@@ -48,7 +48,7 @@ cask "ardia-browser/tap/ardia"
 
 # Editors
 cask "visual-studio-code"
-cask "cursor"
+cask "grok-build-app"  # formerly the "cursor" cask; installs Grok Build.app
 
 # Terminal
 cask "ghostty"

@@ -267,7 +267,7 @@ Applications:
 - Ardia: second browser (open-source Chromium browser, from its own Homebrew
   tap `ardia-browser/tap`).
 - Visual Studio Code: editor.
-- Cursor: AI-assisted editor.
+- Grok Build (formerly Cursor; cask `grok-build-app`): AI-assisted editor.
 - Ghostty: terminal emulator.
 - Tinycast: launcher, clipboard history and window management (replaces
   Raycast and Magnet).

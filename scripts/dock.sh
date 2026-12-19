@@ -35,7 +35,7 @@ echo "Adding Dock essentials without removing or reordering existing items..."
 
 add_app "/Applications/Google Chrome.app"
 add_app "/Applications/Ardia.app"
-add_app "/Applications/Cursor.app"
+add_app "/Applications/Grok Build.app"
 add_app "/Applications/Visual Studio Code.app"
 add_app "/Applications/Ghostty.app"
 add_app "/Applications/Notion.app"

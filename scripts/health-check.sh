@@ -334,7 +334,7 @@ case "$(uname -s)" in
     echo "Checking selected apps..."
     check_app "/Applications/Google Chrome.app"
     check_app "/Applications/Ardia.app"
-    check_app "/Applications/Cursor.app"
+    check_app "/Applications/Grok Build.app"
     check_app "/Applications/Visual Studio Code.app"
     check_app "/Applications/Ghostty.app"
     check_app "/Applications/Tinycast.app"
