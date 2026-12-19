@@ -1,0 +1,40 @@
+# Shared SSH client defaults managed by chezmoi.
+# Keep private hosts, raw IPs, and machine-specific overrides in ~/.ssh/config.local.
+
+# UseKeychain is Apple-only; Linux OpenSSH rejects the whole file without this.
+IgnoreUnknown UseKeychain
+
+Include ~/.orbstack/ssh/config
+Include ~/.ssh/config.local
+{{- $agent := "" }}
+{{- if .use1PasswordSSH }}
+{{-   if eq .chezmoi.os "darwin" }}
+{{-     $agent = "~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock" }}
+{{-   else }}
+{{-     $agent = "~/.1password/agent.sock" }}
+{{-   end }}
+{{- end }}
+{{- range list "github.com" "gist.github.com" }}
+
+Host {{ . }}
+  HostName {{ . }}
+  User git
+{{- if $agent }}
+  # use1PasswordSSH: 1Password holds the private key. IdentityFile names the
+  # public half so ssh offers only that key.
+  IdentityAgent "{{ $agent }}"
+  IdentityFile ~/.ssh/github.pub
+  IdentitiesOnly yes
+{{- else }}
+  AddKeysToAgent yes
+  UseKeychain yes
+  IdentityFile ~/.ssh/id_ed25519
+  IdentitiesOnly yes
+{{- end }}
+{{- end }}
+
+Host *
+  AddKeysToAgent yes
+  UseKeychain yes
+  ServerAliveInterval 60
+  ServerAliveCountMax 3
