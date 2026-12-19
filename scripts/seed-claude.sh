@@ -10,18 +10,22 @@ Usage: sh scripts/seed-claude.sh [--force]
 
 Seed Claude Code preferences on a new machine.
 
-Copies the authored, version-controlled content from scripts/seed-claude/
-(CLAUDE.md and statusline.sh) into ~/.claude, and writes a baseline
-settings.json, plus an empty CLAUDE.local.md for machine-specific notes. It
-does NOT set a model or manage Herdr-generated files.
+Writes a baseline ~/.claude/settings.json and copies statusline.sh from
+scripts/seed-claude/. It does NOT set a model, write guidelines (see
+scripts/agent-guidelines.sh) or manage Herdr-generated files.
 
-Default behavior is conservative: create missing files and skip existing files.
-With --force, existing files are backed up next to the original (.backup-<ts>)
-before being replaced. Rerun with --force after editing a payload file in the
-repo to resync it onto this machine.
+settings.json: if it already exists (for example because a Herdr
+integration created it first), the baseline is merged in with jq and the
+existing values win. With --force the baseline values win instead; keys the
+baseline does not set, such as Herdr's hooks, are always kept.
 
-After Herdr updates, install its generated integration files with:
-  herdr integration install claude
+statusline.sh: created when missing, skipped when present. With --force it
+is replaced.
+
+With --force, a file is backed up (.backup-<ts>) before it changes.
+
+Run this before `herdr integration install claude`, which adds Herdr's
+hooks to the same settings.json.
 EOF
   exit 0
 elif [ -n "${1:-}" ]; then
@@ -59,35 +63,6 @@ guard_target() {
   return 0
 }
 
-# Write stdin to a target with the given mode (used for generated settings.json).
-write_file() {
-  target="$1"
-  mode="$2"
-  guard_target "$target" || return 0
-  tmp="$target.tmp.$$"
-  cat >"$tmp"
-  chmod "$mode" "$tmp"
-  mv "$tmp" "$target"
-  echo "wrote $target"
-}
-
-# Write stdin to a target only if it does not exist. Machine-owned files use
-# this so re-seeding (even with --force) never clobbers local edits.
-write_if_missing() {
-  target="$1"
-  mode="$2"
-  mkdir -p "$(dirname "$target")"
-  if [ -e "$target" ]; then
-    echo "keep existing $target"
-    return 0
-  fi
-  tmp="$target.tmp.$$"
-  cat >"$tmp"
-  chmod "$mode" "$tmp"
-  mv "$tmp" "$target"
-  echo "wrote $target"
-}
-
 # Copy a payload file to a target with the given mode.
 copy_file() {
   src="$1"
@@ -102,8 +77,10 @@ copy_file() {
 }
 
 # Baseline settings. Intentionally omits "model" so a new machine keeps Claude
-# Code's own default; set the model per-machine afterwards.
-write_file "$HOME/.claude/settings.json" 600 <<EOF
+# Code's own default, and "hooks", which Herdr's integration owns.
+baseline=$(mktemp)
+trap 'rm -f "$baseline"' EXIT HUP INT TERM
+cat >"$baseline" <<'EOF'
 {
   "env": {
     "BASH_DEFAULT_TIMEOUT_MS": "300000",
@@ -118,20 +95,6 @@ write_file "$HOME/.claude/settings.json" 600 <<EOF
       "Bash(git add *)"
     ],
     "defaultMode": "auto"
-  },
-  "hooks": {
-    "SessionStart": [
-      {
-        "matcher": "*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash '${HOME}/.claude/hooks/herdr-agent-state.sh' session",
-            "timeout": 10
-          }
-        ]
-      }
-    ]
   },
   "statusLine": {
     "type": "command",
@@ -154,15 +117,38 @@ write_file "$HOME/.claude/settings.json" 600 <<EOF
 }
 EOF
 
-# Authored content from the tracked payload, copied verbatim.
-copy_file "$payload_dir/CLAUDE.md" "$HOME/.claude/CLAUDE.md" 600
-copy_file "$payload_dir/statusline.sh" "$HOME/.claude/statusline.sh" 755
+settings="$HOME/.claude/settings.json"
+mkdir -p "$HOME/.claude"
+if [ ! -e "$settings" ]; then
+  cp "$baseline" "$settings.tmp.$$"
+  chmod 600 "$settings.tmp.$$"
+  mv "$settings.tmp.$$" "$settings"
+  echo "wrote $settings"
+elif ! command -v jq >/dev/null 2>&1; then
+  echo "skip existing $settings (install jq to merge the baseline into it)"
+else
+  merged=$(mktemp)
+  if [ "$force" = true ]; then
+    jq -s '.[0] * .[1]' "$settings" "$baseline" >"$merged"
+  else
+    jq -s '.[0] * .[1]' "$baseline" "$settings" >"$merged"
+  fi
+  if jq -e --slurpfile a "$settings" --slurpfile b "$merged" -n '$a == $b' >/dev/null; then
+    rm -f "$merged"
+    echo "keep existing $settings (baseline already present)"
+  else
+    if [ "$force" = true ]; then
+      backup="$(backup_path "$settings")"
+      cp -p "$settings" "$backup"
+      echo "backed up $settings to $backup"
+    fi
+    chmod 600 "$merged"
+    mv "$merged" "$settings"
+    echo "merged baseline into $settings"
+  fi
+fi
 
-# Machine-specific preferences, imported by the shared CLAUDE.md via
-# "@CLAUDE.local.md". Seeded empty and never overwritten, so each machine owns
-# its own content; add whatever this machine needs after seeding.
-write_if_missing "$HOME/.claude/CLAUDE.local.md" 600 <<'EOF'
-# This machine
-EOF
+# Authored content from the tracked payload, copied verbatim.
+copy_file "$payload_dir/statusline.sh" "$HOME/.claude/statusline.sh" 755
 
 echo "Claude seed complete."
