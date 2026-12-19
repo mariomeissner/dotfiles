@@ -33,7 +33,7 @@ elif [ -n "${1:-}" ]; then
   exit 2
 fi
 
-script_dir="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+script_dir="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
 payload_dir="$script_dir/seed-claude"
 if [ ! -d "$payload_dir" ]; then
   echo "payload directory not found: $payload_dir" >&2

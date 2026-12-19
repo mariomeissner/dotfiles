@@ -39,12 +39,15 @@ if [ ! -f "$shared" ]; then
   exit 1
 fi
 
+# Called indirectly, as the renderer argument of sync_target.
+# shellcheck disable=SC2329
 render_import() {
   printf '%s Edit ~/.config/agents/AGENTS.md (shared) or ~/.config/agents/local.md (this machine). -->\n' "$marker"
   printf '@~/.config/agents/AGENTS.md\n'
   printf '@~/.config/agents/local.md\n'
 }
 
+# shellcheck disable=SC2329
 render_copy() {
   printf '%s Edit ~/.config/agents/AGENTS.md or local.md, then rerun the script. -->\n\n' "$marker"
   cat "$shared"

@@ -1,3 +1,4 @@
+# shellcheck shell=sh
 # Shared by zsh (macOS) and bash (Omarchy Linux); keep it POSIX-compatible.
 
 # Listings
@@ -13,6 +14,7 @@ alias md="mkdir -p"
 
 # Prefer Homebrew's newer rsync over the macOS system rsync.
 if [ -n "${HOMEBREW_PREFIX:-}" ] && [ -x "$HOMEBREW_PREFIX/bin/rsync" ]; then
+  # shellcheck disable=SC2139 # expanding now is intended
   alias rsync="$HOMEBREW_PREFIX/bin/rsync"
 fi
 

@@ -1,3 +1,4 @@
+# shellcheck shell=sh
 # Shared helpers for the scripts in this directory, chezmoi hooks, and
 # bootstrap.sh. POSIX sh; source it, don't run it.
 

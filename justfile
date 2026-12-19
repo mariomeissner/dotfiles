@@ -17,7 +17,7 @@ lint:
     shellcheck -x -P SCRIPTDIR bootstrap.sh scripts/*.sh scripts/vendor-installers/*.sh scripts/seed-claude/statusline.sh private_dot_config/shell/aliases.sh
     for f in run_*.tmpl; do \
       out="$(chezmoi execute-template < "$f")"; \
-      [ -z "$out" ] || printf '%s\n' "$out" | shellcheck -s sh - || { echo "in $f"; exit 1; }; \
+      [ -z "$out" ] || printf '%s\n' "$out" | shellcheck -x -s sh - || { echo "in $f"; exit 1; }; \
     done
 
 # chezmoi diagnostics plus AI guideline drift
