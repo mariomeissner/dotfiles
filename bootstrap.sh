@@ -343,24 +343,17 @@ else
 fi
 
 # --------------------------------------------------------------------------
-step "Herdr integrations (after the Claude seed)"
-herdr_marker() {
-  case "$1" in
-    claude) echo "$HOME/.claude/hooks/herdr-agent-state.sh" ;;
-    codex) echo "$HOME/.codex/herdr-agent-state.sh" ;;
-    *) echo "" ;;
-  esac
-}
+step "Herdr integrations"
 if [ "$applied" != true ]; then
   info "skipped until the dotfiles are applied"
 elif ! command -v herdr >/dev/null 2>&1; then
   later "Install Herdr (chezmoi apply runs its installer), then rerun this script"
 else
-  for agent in claude codex omp; do
+  herdr_status="$(herdr integration status 2>/dev/null || true)"
+  for agent in claude codex grok omp; do
     command -v "$agent" >/dev/null 2>&1 || continue
-    marker="$(herdr_marker "$agent")"
-    if [ -n "$marker" ] && [ -f "$marker" ]; then
-      ok "$agent integration present"
+    if grep -q "^$agent: current" <<<"$herdr_status"; then
+      ok "$agent integration current"
     elif herdr integration install "$agent"; then
       ok "$agent integration installed"
     else
