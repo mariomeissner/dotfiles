@@ -6,9 +6,6 @@
 {{- if not $gitUserEmail -}}
 {{- fail "missing gitUserEmail; run chezmoi init to regenerate local template data" -}}
 {{- end -}}
-{{- if and .signCommits (not .use1PasswordSSH) -}}
-{{- fail "signCommits needs use1PasswordSSH; set both in ~/.config/chezmoi/chezmoi.toml or run chezmoi init --prompt" -}}
-{{- end -}}
 [user]
 	name = {{ $gitUserName | quote }}
 	email = {{ $gitUserEmail | quote }}
@@ -90,22 +87,6 @@
 [credential "https://gist.github.com"]
 	helper =
 	helper = !{{ $gh }} auth git-credential
-{{- if .signCommits }}
-
-# Sign commits and tags with the 1Password SSH key (signCommits). The public
-# half lives in ~/.ssh/github.pub; 1Password's op-ssh-sign does the signing.
-[gpg]
-	format = ssh
-[gpg "ssh"]
-	program = {{ if eq .chezmoi.os "darwin" }}"/Applications/1Password.app/Contents/MacOS/op-ssh-sign"{{ else }}"/opt/1Password/op-ssh-sign"{{ end }}
-	allowedSignersFile = {{ joinPath .chezmoi.homeDir ".config/git/allowed_signers" | quote }}
-[user]
-	signingKey = {{ joinPath .chezmoi.homeDir ".ssh/github.pub" | quote }}
-[commit]
-	gpgSign = true
-[tag]
-	gpgSign = true
-{{- end }}
 
 # Machine-specific settings (unmanaged), included last so they win. See
 # README "Per-machine files", e.g. a second email for work repositories.

@@ -1,7 +1,0 @@
-{{- /* Lets `git log --show-signature` verify your own SSH signatures. Rendered
-       only when signCommits is on; empty (so not created) until bootstrap.sh
-       has written ~/.ssh/github.pub. */ -}}
-{{- $pub := joinPath .chezmoi.homeDir ".ssh/github.pub" -}}
-{{- if stat $pub -}}
-{{ .gitUserEmail }} namespaces="git" {{ include $pub | trim }}
-{{ end -}}

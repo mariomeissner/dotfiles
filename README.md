@@ -21,7 +21,6 @@ then apply intentionally.
 - Shared shell aliases for both
 - Git identity and default behavior
 - SSH client defaults for GitHub, optionally through the 1Password SSH agent
-- Optional commit signing with 1Password
 - zsh plugins via Antidote
 - Starship prompt configuration
 - Node LTS via `mise`
@@ -362,21 +361,12 @@ first.
 
 ## 1Password
 
-Two flags, asked for by `chezmoi init` and off by default:
-
-- `use1PasswordSSH`: SSH to GitHub through the 1Password agent. On macOS the
-  socket is `~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock`;
-  on Linux it is `~/.1password/agent.sock`. gh's default git protocol stays
-  HTTPS either way (see below).
-- `signCommits` (needs `use1PasswordSSH`): sign commits and tags in SSH format
-  through 1Password's `op-ssh-sign`, with `~/.config/git/allowed_signers` so
-  Git can verify your own signatures. GitHub needs the same key added a second
-  time as a signing key (the bootstrap does both, using gh's
-  `admin:ssh_signing_key` scope).
-
-To enable them later, run `chezmoi init --prompt` (or edit
-`~/.config/chezmoi/chezmoi.toml`), then `chezmoi apply` and rerun the bootstrap
-to set up the key.
+`use1PasswordSSH`, asked for by `chezmoi init` and off by default, sends SSH
+to GitHub through the 1Password agent. On macOS the socket is
+`~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock`; on Linux
+it is `~/.1password/agent.sock`. To turn it on later, run
+`chezmoi init --prompt` (or edit `~/.config/chezmoi/chezmoi.toml`), then
+`chezmoi apply` and rerun the bootstrap to set up the key.
 
 1Password asks for approval when an app first uses a key, and asks again
 after 1Password locks. In 1Password > Settings > Developer, asking for
@@ -389,16 +379,15 @@ a coding agent runs:
 | | 1Password unlocked | 1Password locked, prompt unanswered |
 |---|---|---|
 | SSH to GitHub | works, no prompt | fails after ~5 s ("agent refused operation") |
-| Signed commit | works, no prompt | fails after ~1 s, no commit written |
+| Commit signed by 1Password | works, no prompt | fails after ~1 s, no commit written |
 | HTTPS with gh's token | works | works |
 
-So background work fails fast rather than hanging, but every signed commit
-or SSH push fails while 1Password is locked. That is why `signCommits` stays
-off and gh's `git_protocol` is always HTTPS: clones made with `gh repo clone`
-push with gh's token and never need 1Password. SSH through 1Password remains
-available for remotes you set to `git@github.com:` yourself. Turn
-`signCommits` on only if you want GitHub's "Verified" badge and accept that
-commits fail while 1Password is locked.
+Background work fails fast rather than hanging, but anything that needs the
+1Password key fails while 1Password is locked. So gh's `git_protocol` is
+always HTTPS (clones made with `gh repo clone` push with gh's token and never
+need 1Password), and commits are not signed: signing would break agents'
+commits on every lock. SSH through 1Password remains available for remotes
+you set to `git@github.com:` yourself.
 
 Secrets are not part of `chezmoi apply`, so applying never needs an unlocked
 vault. Load them per command with `op run` and `op://` references, for

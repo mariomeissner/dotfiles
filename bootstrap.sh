@@ -176,7 +176,6 @@ use1p="$(data .use1PasswordSSH)"
 # Match git_protocol in the managed ~/.config/gh/config.yml (always https),
 # or gh auth login rewrites that file. The SSH step uploads the key itself.
 gh_login_flags="-p https --skip-ssh-key"
-sign="$(data .signCommits)"
 touchid="$(data .enableTouchIdSudo)"
 
 # --------------------------------------------------------------------------
@@ -228,7 +227,6 @@ fi
 # --------------------------------------------------------------------------
 step "GitHub CLI login"
 scopes="admin:public_key"
-[ "$sign" = true ] && scopes="$scopes,admin:ssh_signing_key"
 if ! command -v gh >/dev/null 2>&1; then
   warn "gh is not installed yet"
   later "Log in to GitHub: gh auth login -h github.com $gh_login_flags -w -s $scopes"
@@ -304,16 +302,6 @@ if [ "$use1p" = true ]; then
       else
         gh ssh-key add "$pub" --type authentication --title "$title"
         ok "added it to GitHub as an authentication key"
-      fi
-      if [ "$sign" = true ]; then
-        signing_keys="$(gh api user/ssh_signing_keys --jq '.[].key' || true)"
-        if grep -qF "$(key_body "$pub")" <<<"$signing_keys"; then
-          ok "GitHub already has it as a signing key"
-        else
-          gh ssh-key add "$pub" --type signing --title "$title"
-          ok "added it to GitHub as a signing key"
-        fi
-        chezmoi apply "$HOME/.config/git/allowed_signers"
       fi
     elif [ -f "$pub" ]; then
       later "Add ~/.ssh/github.pub to GitHub (gh ssh-key add ~/.ssh/github.pub)"

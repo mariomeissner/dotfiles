@@ -41,10 +41,6 @@
 {{- end -}}
 
 {{- $use1PasswordSSH := promptBoolOnce . "use1PasswordSSH" "Use the 1Password SSH agent for GitHub" false -}}
-{{- $signCommits := false -}}
-{{- if $use1PasswordSSH -}}
-{{-   $signCommits = promptBoolOnce . "signCommits" "Sign commits with your 1Password SSH key" false -}}
-{{- end -}}
 {{- $touchId := false -}}
 {{- if eq .chezmoi.os "darwin" -}}
 {{-   $touchId = promptBoolOnce . "enableTouchIdSudo" "Use Touch ID for sudo" false -}}
@@ -59,7 +55,8 @@
 {{- $_ := set $data "gitUserName" $name -}}
 {{- $_ := set $data "gitUserEmail" $email -}}
 {{- $_ := set $data "use1PasswordSSH" $use1PasswordSSH -}}
-{{- $_ := set $data "signCommits" $signCommits -}}
+{{- /* signCommits was removed; drop it from configs that saved it. */ -}}
+{{- $_ := unset $data "signCommits" -}}
 {{- if eq .chezmoi.os "darwin" -}}
 {{-   $_ := set $data "enableTouchIdSudo" $touchId -}}
 {{- end -}}
