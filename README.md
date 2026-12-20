@@ -506,6 +506,7 @@ letter opens or switches to an app:
 | C | Claude | F | Finder |
 | D | T3 Code | V | VS Code |
 | T | Ghostty | G | Grok Build |
+| R | Raycast Agents | | |
 
 `applications.apps` keys them by bundle ID. Tinycast keeps a shortcut for an
 app that is not installed yet and applies it once the app appears (quit and

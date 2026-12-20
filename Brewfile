@@ -50,7 +50,7 @@ cask "ardia-browser/tap/ardia"
 cask "visual-studio-code"
 cask "grok-build-app"  # formerly the "cursor" cask; installs Grok Build.app
 cask "t3-code"  # T3 Code: GUI for coding agents (Hyper+D in Tinycast)
-cask "raycast-agents"  # Raycast Agents: client for AI coding agents (standalone)
+cask "raycast-agents"  # Raycast Agents: client for AI coding agents (standalone; Hyper+R)
 
 # Terminal
 cask "ghostty"
