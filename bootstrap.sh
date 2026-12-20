@@ -400,9 +400,9 @@ fi
 # --------------------------------------------------------------------------
 if [ "$OS" = Darwin ]; then
   step "Tinycast settings"
-  # Once its Settings File mirror is on, Tinycast writes every window command,
-  # unbound ones as null; the repo file leaves "next-space" out.
-  if grep -q '"next-space"' "$HOME/.config/tinycast/settings.json" 2>/dev/null; then
+  # Tinycast records the Settings File mirror in its own preferences. (It only
+  # writes settings.json back when a setting changes, so the file can't tell.)
+  if [ "$(defaults read com.abueammar.tinycast settingsFileEnabled 2>/dev/null)" = 1 ]; then
     ok "Tinycast's settings file mirror is on"
   elif [ -d /Applications/Tinycast.app ]; then
     later "Tinycast: open it, grant Accessibility when asked, then Settings > Backup > Settings File: turn on and choose Import"

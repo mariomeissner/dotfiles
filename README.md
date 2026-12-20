@@ -473,7 +473,9 @@ leaves out keep the app's own values.
 
 Tinycast only mirrors its settings to the file once you turn it on: open
 Tinycast, then Settings > Backup > Settings File, turn it on and choose
-**Import**. After that, edits in either place sync both ways. The file must
+**Import**. After that, edits in either place sync both ways; Tinycast writes
+the file back (listing every setting) the next time you change something in
+the app. The file must
 stay strict JSON (no comments).
 
 Current choices: Option+Space opens the launcher, clipboard history keeps 30
