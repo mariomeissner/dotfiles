@@ -141,6 +141,52 @@ ok "config ready"
 
 data() { chezmoi execute-template "{{ $1 }}" 2>/dev/null; }
 
+touchid="$(data .enableTouchIdSudo)"
+touchid_answer=""
+
+# Writes /etc/pam.d/sudo_local. Called before the apply, so Homebrew's sudo
+# prompts become a touch, and again after it, once pam-reattach is installed.
+touch_id_sudo() {
+  local pam_file=/etc/pam.d/sudo_local
+  local reattach=/opt/homebrew/lib/pam/pam_reattach.so
+  local marker="Written by the dotfiles bootstrap."
+  local content="# sudo_local: survives macOS updates. $marker
+"
+  if [ -f "$reattach" ]; then
+    content="${content}auth       optional       $reattach ignore_ssh
+"
+  fi
+  content="${content}auth       sufficient     pam_tid.so"
+
+  if [ "$(cat "$pam_file" 2>/dev/null)" = "$content" ]; then
+    ok "enabled in $pam_file"
+    return 0
+  fi
+  if [ -e "$pam_file" ] && ! grep -qF "$marker" "$pam_file" && grep -qv '^#' "$pam_file"; then
+    if grep -q '^auth.*pam_tid.so' "$pam_file"; then
+      ok "already enabled in $pam_file"
+    else
+      later "Touch ID for sudo: $pam_file has other settings; add 'auth sufficient pam_tid.so' yourself"
+    fi
+    return 0
+  fi
+
+  if [ -z "$touchid_answer" ]; then
+    info "This writes $pam_file with sudo:"
+    printf '%s\n' "$content" | sed 's/^/      /'
+    if ask "Enable Touch ID for sudo now?"; then
+      touchid_answer=yes
+    else
+      touchid_answer=no
+      later "Touch ID for sudo: rerun this script and answer yes"
+    fi
+  fi
+  [ "$touchid_answer" = yes ] || return 0
+  sudo_once
+  printf '%s\n' "$content" | sudo tee "$pam_file" >/dev/null
+  ok "enabled (new terminals: sudo asks for Touch ID)"
+}
+
 # --------------------------------------------------------------------------
 step "Review and apply"
 applied=false
@@ -157,7 +203,12 @@ else
   info "Applying installs Homebrew, the Brewfile apps and the agent CLIs, and"
   info "may ask for your password. Live files that differ are overwritten."
   if ask "Apply now?"; then
-    [ "$OS" = Darwin ] && sudo_once
+    if [ "$OS" = Darwin ]; then
+      # Homebrew drops sudo's cached password every time it starts, so with
+      # a password each cask that needs sudo asks again.
+      [ "$touchid" = true ] && touch_id_sudo
+      sudo_once
+    fi
     if chezmoi apply; then
       applied=true
       ok "applied"
@@ -176,7 +227,6 @@ use1p="$(data .use1PasswordSSH)"
 # Match git_protocol in the managed ~/.config/gh/config.yml (always https),
 # or gh auth login rewrites that file. The SSH step uploads the key itself.
 gh_login_flags="-p https --skip-ssh-key"
-touchid="$(data .enableTouchIdSudo)"
 
 # --------------------------------------------------------------------------
 # Signing in to GitHub is easiest once the password manager and browser work,
@@ -278,7 +328,8 @@ if [ "$use1p" = true ]; then
     later "Set up the 1Password SSH agent and an SSH key, then rerun this script"
   else
     pub="$HOME/.ssh/github.pub"
-    if [ -f "$pub" ] && grep -qF "$(key_body "$pub")" <<<"$keys"; then
+    # ssh offers only the first key of a .pub file, so it holds exactly one.
+    if [ -f "$pub" ] && [ "$(grep -c . "$pub")" -eq 1 ] && grep -qF "$(key_body "$pub")" <<<"$keys"; then
       ok "the public key in ~/.ssh/github.pub matches a key in 1Password"
     else
       count="$(printf '%s\n' "$keys" | wc -l | tr -d ' ')"
@@ -286,12 +337,23 @@ if [ "$use1p" = true ]; then
       if [ "$count" -gt 1 ]; then
         info "1Password offers several keys:"
         printf '%s\n' "$keys" | awk '{print "      " NR ") " $NF " (" $1 ")"}'
-        printf 'Which key should GitHub use? [1-%s] ' "$count" >/dev/tty
-        read -r choice </dev/tty || choice=1
+        choice=""
+        while [ -z "$choice" ]; do
+          printf 'Which key should GitHub use? [1-%s] ' "$count" >/dev/tty
+          read -r choice </dev/tty || break
+          if ! [[ "$choice" =~ ^[0-9]+$ ]] || [ "$choice" -lt 1 ] || [ "$choice" -gt "$count" ]; then
+            info "Enter a number from 1 to $count."
+            choice=""
+          fi
+        done
       fi
-      printf '%s\n' "$keys" | sed -n "${choice}p" >"$pub"
-      chmod 644 "$pub"
-      ok "wrote the public key to ~/.ssh/github.pub"
+      if [ -n "$choice" ]; then
+        printf '%s\n' "$keys" | sed -n "${choice}p" >"$pub"
+        chmod 644 "$pub"
+        ok "wrote the public key to ~/.ssh/github.pub"
+      else
+        later "Choose the SSH key for GitHub: rerun this script"
+      fi
     fi
 
     if [ -f "$pub" ] && [ "$gh_ready" = true ]; then
@@ -359,30 +421,7 @@ fi
 # --------------------------------------------------------------------------
 if [ "$OS" = Darwin ] && [ "$touchid" = true ]; then
   step "Touch ID for sudo"
-  pam_file=/etc/pam.d/sudo_local
-  reattach=/opt/homebrew/lib/pam/pam_reattach.so
-  if grep -q '^auth.*pam_tid.so' "$pam_file" 2>/dev/null; then
-    ok "already enabled in $pam_file"
-  elif [ -e "$pam_file" ] && grep -qv '^#' "$pam_file"; then
-    later "Touch ID for sudo: $pam_file has other settings; add 'auth sufficient pam_tid.so' yourself"
-  else
-    content="# sudo_local: survives macOS updates. Written by the dotfiles bootstrap.
-"
-    if [ -f "$reattach" ]; then
-      content="${content}auth       optional       $reattach ignore_ssh
-"
-    fi
-    content="${content}auth       sufficient     pam_tid.so"
-    info "This writes $pam_file with sudo:"
-    printf '%s\n' "$content" | sed 's/^/      /'
-    if ask "Enable Touch ID for sudo now?"; then
-      sudo_once
-      printf '%s\n' "$content" | sudo tee "$pam_file" >/dev/null
-      ok "enabled (new terminals: sudo asks for Touch ID)"
-    else
-      later "Touch ID for sudo: rerun this script and answer yes"
-    fi
-  fi
+  touch_id_sudo
 fi
 
 # --------------------------------------------------------------------------
