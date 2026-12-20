@@ -8,6 +8,8 @@ packages-linux.txt
 scripts/
 # App settings that chezmoi links to in place (see README "Tinycast").
 apps/
+# Personal agent rules and their generator; linked in place (see README "AI Guidelines").
+agents/
 
 # Coding-agent CLI state is intentionally not managed by chezmoi. Use seed
 # scripts for new-machine bootstrap, then let the tools, plugins, and Herdr own

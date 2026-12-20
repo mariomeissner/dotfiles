@@ -255,11 +255,11 @@ check_ssh_github() {
 }
 
 check_agent_guidelines() {
-  if out=$(sh "$script_dir/agent-guidelines.sh" --check 2>&1); then
+  if out=$(sh "$script_dir/../agents/sync.sh" --check 2>&1); then
     pass "AI guidelines in sync"
   else
-    fail "AI guidelines drift:" "sh scripts/agent-guidelines.sh (backs up files it did not write)"
-    printf '%s\n' "$out" | grep -v '^ok' | sed 's/^/      /'
+    fail "AI guidelines drift:" "agents-sync"
+    printf '%s\n' "$out" | sed 's/^/      /'
   fi
 }
 

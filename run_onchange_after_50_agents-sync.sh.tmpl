@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+
+# Personal rules checksums:{{ range (glob (joinPath .chezmoi.sourceDir "agents/rules/*.md")) }} {{ include . | sha256sum }}{{ end }}
+# Generator checksum: {{ include "agents/sync.sh" | sha256sum }}
+
+sh "{{ .chezmoi.sourceDir }}/agents/sync.sh"

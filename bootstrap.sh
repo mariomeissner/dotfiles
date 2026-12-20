@@ -329,7 +329,7 @@ fi
 step "Coding agents: settings and guidelines"
 if [ "$applied" = true ]; then
   sh "$SRC/scripts/seed-claude.sh"
-  sh "$SRC/scripts/agent-guidelines.sh" && ok "guidelines in sync"
+  sh "$SRC/agents/sync.sh" && ok "guidelines in sync"
 else
   later "Seed agents after applying: just seed (or sh scripts/seed-claude.sh)"
 fi
