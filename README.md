@@ -129,9 +129,11 @@ If `chezmoi diff` shows a manual change you care about, stop and reconcile it.
 Either incorporate it into the source repo, move it to a
 [per-machine file](#per-machine-files), or discard it.
 
-Re-running `chezmoi init` is safe. It keeps every value already saved in
-`~/.config/chezmoi/chezmoi.toml`, and asks again only for missing answers.
-`chezmoi init --prompt` asks every question again.
+Re-running `chezmoi init` is safe. It keeps everything already saved in
+`~/.config/chezmoi/chezmoi.toml` (every `[data]` value, nested tables, and
+other sections such as `[diff]` or `[git]`), and asks again only for missing
+answers. Comments in that file are not kept. `chezmoi init --prompt` asks
+every question again.
 
 ## Repository Layout
 
