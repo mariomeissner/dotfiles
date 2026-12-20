@@ -56,6 +56,8 @@ checks whether it is already done and skips or resumes.
    commits, and use Touch ID for sudo.
 4. `chezmoi status`, an optional full diff, and a confirmation before
    `chezmoi apply`. Apply installs Homebrew, the Brewfile and the agent CLIs.
+   With `enableTouchIdSudo` it sets up Touch ID for sudo first (you approve
+   the sudo step), so the installs ask for a touch, not a password.
 5. One pause for 1Password: sign in, set up your browser and its 1Password
    extension, and (with `use1PasswordSSH`) turn on the SSH agent and create a
    key.
@@ -66,7 +68,8 @@ checks whether it is already done and skips or resumes.
    to GitHub.
 8. Claude Code settings and the shared AI guidelines.
 9. Herdr's agent integrations, when `enableHerdr` is on.
-10. Touch ID for sudo, if enabled (you approve the sudo step).
+10. Touch ID for sudo again, if enabled, to add `pam-reattach` once it is
+    installed.
 11. The health check, then a list of what is left for you.
 
 It pauses with instructions when it needs you, for example to sign in to
@@ -564,6 +567,11 @@ used, so these are still open:
 makes Touch ID work inside tmux and Herdr. The bootstrap shows the lines and
 asks before writing `/etc/pam.d/sudo_local` with sudo. That file survives macOS
 updates. It is never written by `chezmoi apply`.
+
+The bootstrap writes the file before it applies, because Homebrew drops
+sudo's cached password every time it starts. Without Touch ID, each cask that
+needs sudo asks for the password again. After the apply it rewrites the file
+once to add the `pam-reattach` line.
 
 ## Omarchy Linux
 
