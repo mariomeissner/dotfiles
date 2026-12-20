@@ -1,12 +1,11 @@
-# Repo/source files that should not be copied into $HOME.
-README.md
-AGENTS.md
-Brewfile
-scripts/
+/README.md
+/AGENTS.md
+/Brewfile
+/scripts/
 
 # Coding-agent CLI state is intentionally not managed by chezmoi. Use seed
-# scripts for new-machine bootstrap, then let the tools, plugins, and Herdr own
-# their app-state drift.
+# scripts for new-machine bootstrap, then let the tools and plugins own their
+# app-state drift.
 .claude
 .codex
 

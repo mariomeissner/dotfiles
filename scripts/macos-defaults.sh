@@ -61,6 +61,14 @@ defaults write NSGlobalDomain ApplePressAndHoldEnabled -bool false
 # 0 = Do Nothing, 1 = Change Input Source, 2 = Show Emoji & Symbols, 3 = Dictation.
 defaults write com.apple.HIToolbox AppleFnUsageType -int 0
 
+# Free Ctrl+Space and Ctrl+Option+Space from input-source switching so
+# Raycast can use Ctrl+Space. IDs: 60 = previous source, 61 = next source.
+# Parameters are (ASCII code, key code, modifier mask); 49 is Space.
+defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 60 \
+  "<dict><key>enabled</key><false/><key>value</key><dict><key>parameters</key><array><integer>32</integer><integer>49</integer><integer>262144</integer></array><key>type</key><string>standard</string></dict></dict>"
+defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 61 \
+  "<dict><key>enabled</key><false/><key>value</key><dict><key>parameters</key><array><integer>32</integer><integer>49</integer><integer>786432</integer></array><key>type</key><string>standard</string></dict></dict>"
+
 # Faster key repeat. Lower numbers are faster.
 defaults write NSGlobalDomain KeyRepeat -int 2
 defaults write NSGlobalDomain InitialKeyRepeat -int 15
@@ -103,6 +111,9 @@ defaults write com.apple.screencapture location -string "$HOME/Documents/Screens
 ###############################################################################
 # Apply
 ###############################################################################
+
+# Symbolic hotkeys are only reread at login unless this is run.
+/System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u >/dev/null 2>&1 || true
 
 restart_dock
 killall Finder >/dev/null 2>&1 || true

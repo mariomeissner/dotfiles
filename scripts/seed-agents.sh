@@ -6,22 +6,15 @@ if [ "${1:-}" = "--force" ]; then
   force=true
 elif [ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ]; then
   cat <<'EOF'
-Usage: sh scripts/seed-claude.sh [--force]
+Usage: sh scripts/seed-agents.sh [--force]
 
-Seed Claude Code preferences on a new machine.
-
-Copies the authored, version-controlled content from scripts/seed-claude/
-(CLAUDE.md and statusline.sh) into ~/.claude, and writes a baseline
-settings.json, plus an empty CLAUDE.local.md for machine-specific notes. It
-does NOT set a model or manage Herdr-generated files.
+Seed Claude Code settings and its statusline, plus Codex writable paths.
 
 Default behavior is conservative: create missing files and skip existing files.
 With --force, existing files are backed up next to the original (.backup-<ts>)
 before being replaced. Rerun with --force after editing a payload file in the
 repo to resync it onto this machine.
 
-After Herdr updates, install its generated integration files with:
-  herdr integration install claude
 EOF
   exit 0
 elif [ -n "${1:-}" ]; then
@@ -29,8 +22,8 @@ elif [ -n "${1:-}" ]; then
   exit 2
 fi
 
-script_dir="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
-payload_dir="$script_dir/seed-claude"
+script_dir="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
+payload_dir="$script_dir/seed-agents"
 if [ ! -d "$payload_dir" ]; then
   echo "payload directory not found: $payload_dir" >&2
   exit 1
@@ -71,23 +64,6 @@ write_file() {
   echo "wrote $target"
 }
 
-# Write stdin to a target only if it does not exist. Machine-owned files use
-# this so re-seeding (even with --force) never clobbers local edits.
-write_if_missing() {
-  target="$1"
-  mode="$2"
-  mkdir -p "$(dirname "$target")"
-  if [ -e "$target" ]; then
-    echo "keep existing $target"
-    return 0
-  fi
-  tmp="$target.tmp.$$"
-  cat >"$tmp"
-  chmod "$mode" "$tmp"
-  mv "$tmp" "$target"
-  echo "wrote $target"
-}
-
 # Copy a payload file to a target with the given mode.
 copy_file() {
   src="$1"
@@ -119,24 +95,16 @@ write_file "$HOME/.claude/settings.json" 600 <<EOF
     ],
     "defaultMode": "auto"
   },
-  "hooks": {
-    "SessionStart": [
-      {
-        "matcher": "*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash '${HOME}/.claude/hooks/herdr-agent-state.sh' session",
-            "timeout": 10
-          }
-        ]
-      }
-    ]
-  },
   "statusLine": {
     "type": "command",
     "command": "~/.claude/statusline.sh",
     "padding": 1
+  },
+  "sandbox": {
+    "excludedCommands": ["gh *"],
+    "filesystem": {
+      "allowWrite": ["~/.cache/uv", "~/.agents/runs"]
+    }
   },
   "enabledPlugins": {},
   "includeCoAuthoredBy": false,
@@ -155,14 +123,22 @@ write_file "$HOME/.claude/settings.json" 600 <<EOF
 EOF
 
 # Authored content from the tracked payload, copied verbatim.
-copy_file "$payload_dir/CLAUDE.md" "$HOME/.claude/CLAUDE.md" 600
 copy_file "$payload_dir/statusline.sh" "$HOME/.claude/statusline.sh" 755
 
-# Machine-specific preferences, imported by the shared CLAUDE.md via
-# "@CLAUDE.local.md". Seeded empty and never overwritten, so each machine owns
-# its own content; add whatever this machine needs after seeding.
-write_if_missing "$HOME/.claude/CLAUDE.local.md" 600 <<'EOF'
-# This machine
-EOF
+# Codex rewrites config.toml itself (trust list, app state), so add only this
+# table, and only when it is missing. Without it, Codex's sandbox blocks the
+# shared uv cache and the skills' run directory.
+codex_config="$HOME/.codex/config.toml"
+mkdir -p "$(dirname "$codex_config")"
+if grep -q '^\[sandbox_workspace_write\]' "$codex_config" 2>/dev/null; then
+  echo "keep existing [sandbox_workspace_write] in $codex_config"
+else
+  cat >>"$codex_config" <<EOF
 
-echo "Claude seed complete."
+[sandbox_workspace_write]
+writable_roots = ["$HOME/.cache/uv", "$HOME/.agents/runs"]
+EOF
+  echo "added [sandbox_workspace_write] to $codex_config"
+fi
+
+echo "Agent CLI seed complete."
