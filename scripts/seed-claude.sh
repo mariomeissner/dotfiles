@@ -8,11 +8,11 @@ elif [ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ]; then
   cat <<'EOF'
 Usage: sh scripts/seed-claude.sh [--force]
 
-Seed Claude Code preferences on a new machine.
+Seed Claude Code preferences on a new machine, plus Codex's writable paths.
 
 Writes a baseline ~/.claude/settings.json and copies statusline.sh from
 scripts/seed-claude/. It does NOT set a model, write guidelines (see
-scripts/agent-guidelines.sh) or manage Herdr-generated files.
+agents/sync.sh) or manage Herdr-generated files.
 
 settings.json: if it already exists (for example because a Herdr
 integration created it first), the baseline is merged in with jq and the
@@ -23,6 +23,9 @@ statusline.sh: created when missing, skipped when present. With --force it
 is replaced.
 
 With --force, a file is backed up (.backup-<ts>) before it changes.
+
+~/.codex/config.toml: gains a [sandbox_workspace_write] table when it has
+none; --force does not replace an existing one.
 
 Run this before `herdr integration install claude`, which adds Herdr's
 hooks to the same settings.json.
@@ -101,6 +104,12 @@ cat >"$baseline" <<'EOF'
     "command": "~/.claude/statusline.sh",
     "padding": 1
   },
+  "sandbox": {
+    "excludedCommands": ["gh *"],
+    "filesystem": {
+      "allowWrite": ["~/.cache/uv", "~/.agents/runs"]
+    }
+  },
   "enabledPlugins": {},
   "includeCoAuthoredBy": false,
   "enableWorkflows": true,
@@ -151,4 +160,20 @@ fi
 # Authored content from the tracked payload, copied verbatim.
 copy_file "$payload_dir/statusline.sh" "$HOME/.claude/statusline.sh" 755
 
-echo "Claude seed complete."
+# Codex rewrites config.toml itself (trust list, app state), so add only this
+# table, and only when it is missing. Without it, Codex's sandbox blocks the
+# shared uv cache and the skills' run directory.
+codex_config="$HOME/.codex/config.toml"
+mkdir -p "$(dirname "$codex_config")"
+if grep -q '^\[sandbox_workspace_write\]' "$codex_config" 2>/dev/null; then
+  echo "keep existing [sandbox_workspace_write] in $codex_config"
+else
+  cat >>"$codex_config" <<EOF
+
+[sandbox_workspace_write]
+writable_roots = ["$HOME/.cache/uv", "$HOME/.agents/runs"]
+EOF
+  echo "added [sandbox_workspace_write] to $codex_config"
+fi
+
+echo "Agent CLI seed complete."
