@@ -315,6 +315,12 @@ Some setup remains intentionally manual:
 - 1Password SSH agent and SSH key (the bootstrap explains the steps)
 - Tinycast's settings file mirror (see [Tinycast](#tinycast))
 - App-specific settings for editors and browsers
+- Ardia: no settings file is managed here. Turn on **Settings › General ›
+  Sync** (free, end-to-end encrypted files in iCloud Drive › Ardia Sync, no
+  account) and sync Pinned Tabs and Groups, Extensions, Bookmarks and
+  Settings; leave Passwords off (1Password handles them). On a new Mac, enter
+  the 24-word recovery phrase from **Connect Another Device…**. On the work
+  Mac, sync only the personal profile.
 
 ## GitHub SSH Key
 
