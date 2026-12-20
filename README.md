@@ -277,6 +277,8 @@ Applications:
   tap `ardia-browser/tap`).
 - Visual Studio Code: editor.
 - Grok Build (formerly Cursor; cask `grok-build-app`): AI-assisted editor.
+- T3 Code (cask `t3-code`) and Raycast Agents (cask `raycast-agents`, standalone,
+  not the Raycast launcher): GUIs for coding agents.
 - Ghostty: terminal emulator.
 - Tinycast: launcher, clipboard history and window management (replaces
   Raycast and Magnet).
@@ -492,6 +494,23 @@ Ctrl+Option+Cmd + Left/Right to move to the previous/next display. Command
 names come from Tinycast's `WindowCommand.swift`; a command the file leaves
 out of `windowManagement.shortcuts` is unbound. Tinycast needs Accessibility
 permission (System Settings > Privacy & Security) to move windows.
+
+Caps Lock is the Hyper key (Ctrl+Option+Cmd+Shift while held; a quick tap
+still does what Caps Lock did, such as switching input source). Hyper + a
+letter opens or switches to an app:
+
+| Key | App | Key | App |
+|---|---|---|---|
+| A | Ardia | S | Slack |
+| B | Chrome | P | 1Password |
+| C | Claude | F | Finder |
+| D | T3 Code | V | VS Code |
+| T | Ghostty | G | Grok Build |
+
+`applications.apps` keys them by bundle ID. Tinycast keeps a shortcut for an
+app that is not installed yet and applies it once the app appears (quit and
+reopen Tinycast if it doesn't pick a new app up). An installed app the file
+leaves out loses its shortcut.
 
 ## Herdr
 

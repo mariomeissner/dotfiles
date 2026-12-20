@@ -37,5 +37,44 @@
       "next-display": "ctrl+option+cmd+right",
       "previous-display": "ctrl+option+cmd+left"
     }
+  },
+  "hyperKey": {
+    "key": "capsLock",
+    "includesShift": true,
+    "quickPress": "originalKey"
+  },
+  "applications": {
+    "apps": {
+      "com.ardia.browser": {
+        "shortcut": "hyper+a"
+      },
+      "com.google.Chrome": {
+        "shortcut": "hyper+b"
+      },
+      "com.anthropic.claudefordesktop": {
+        "shortcut": "hyper+c"
+      },
+      "com.t3tools.t3code": {
+        "shortcut": "hyper+d"
+      },
+      "com.mitchellh.ghostty": {
+        "shortcut": "hyper+t"
+      },
+      "com.tinyspeck.slackmacgap": {
+        "shortcut": "hyper+s"
+      },
+      "com.1password.1password": {
+        "shortcut": "hyper+p"
+      },
+      "com.apple.finder": {
+        "shortcut": "hyper+f"
+      },
+      "com.microsoft.VSCode": {
+        "shortcut": "hyper+v"
+      },
+      "com.todesktop.230313mzl4w4u92": {
+        "shortcut": "hyper+g"
+      }
+    }
   }
 }
