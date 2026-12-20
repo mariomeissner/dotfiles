@@ -4,9 +4,11 @@ set -eu
 # Add a checksum line here for each installer script so chezmoi reruns this
 # hook when any vendor installer changes.
 # Claude Code installer checksum: {{ include "scripts/vendor-installers/claude-code.sh" | sha256sum }}
+# Herdr installer checksum: {{ include "scripts/vendor-installers/herdr.sh" | sha256sum }}
 # Codex CLI installer checksum: {{ include "scripts/vendor-installers/codex.sh" | sha256sum }}
 # Grok CLI installer checksum: {{ include "scripts/vendor-installers/grok.sh" | sha256sum }}
 # OMP installer checksum: {{ include "scripts/vendor-installers/omp.sh" | sha256sum }}
+# Herdr is opt-in; changing the flag reruns this hook: enableHerdr={{ .enableHerdr }}
 
 INSTALLER_DIR="{{ .chezmoi.sourceDir }}/scripts/vendor-installers"
 
@@ -17,6 +19,41 @@ fi
 
 for installer in "$INSTALLER_DIR"/*.sh; do
   [ -e "$installer" ] || continue
-  echo "Running vendor installer: $(basename "$installer" .sh)"
-  sh "$installer"
+  name=$(basename "$installer" .sh)
+{{- if not .enableHerdr }}
+  if [ "$name" = herdr ]; then
+    echo "Skipping vendor installer: herdr (enableHerdr is off)"
+    continue
+  fi
+{{- end }}
+{{- if eq .chezmoi.os "linux" }}
+  # On Omarchy, claude, codex, and herdr come from Omarchy (agent-accounts
+  # wrappers or pacman). Only bootstrap tools that are missing entirely, and
+  # keep going if a vendor has no Linux build for this architecture.
+  case "$name" in
+    claude-code) cmd=claude ;;
+    *) cmd=$name ;;
+  esac
+  if command -v "$cmd" >/dev/null 2>&1; then
+    echo "Skipping vendor installer: $name ($cmd already provided at $(command -v "$cmd"))"
+    continue
+  fi
+  echo "Running vendor installer: $name"
+  sh "$installer" || echo "warning: vendor installer failed: $name" >&2
+{{- else }}
+  # Try every installer, then fail if any did, so chezmoi reruns this hook on
+  # the next apply instead of recording it as done.
+  echo "Running vendor installer: $name"
+  if ! sh "$installer"; then
+    echo "error: vendor installer failed: $name" >&2
+    failed="${failed:-}${failed:+ }$name"
+  fi
+{{- end }}
 done
+{{- if ne .chezmoi.os "linux" }}
+
+if [ -n "${failed:-}" ]; then
+  echo "Vendor installers failed: $failed (rerun with: chezmoi apply)" >&2
+  exit 1
+fi
+{{- end }}

@@ -1,7 +1,9 @@
+{{ if eq .chezmoi.os "darwin" -}}
 #!/bin/sh
 set -eu
 
 # macos-defaults.sh checksum: {{ include "scripts/macos-defaults.sh" | sha256sum }}
+# lib.sh checksum: {{ include "scripts/lib.sh" | sha256sum }}
 
 sh "{{ .chezmoi.sourceDir }}/scripts/macos-defaults.sh"
-
+{{ end -}}

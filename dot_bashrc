@@ -1,0 +1,54 @@
+# Omarchy environment (OMARCHY_PATH + PATH), needed even for non-interactive shells
+[[ -r /usr/share/omarchy/default/bash/env-bootstrap ]] && source /usr/share/omarchy/default/bash/env-bootstrap
+
+# If not running interactively, don't do anything else (leave this above the rc source)
+[[ $- != *i* ]] && return
+
+# All the default Omarchy aliases and functions
+# (don't mess with these directly, just overwrite them here!)
+source "$OMARCHY_PATH/default/bash/rc"
+
+# ---------------------------------------------------------------------------
+# Personal layer, managed by chezmoi (Linux only; macOS uses ~/.zshrc).
+# Omarchy's rc already initializes mise, zoxide, fzf, and starship, so only
+# add what it does not cover.
+# ---------------------------------------------------------------------------
+
+# User-local vendor tools win over package-manager copies.
+case ":$PATH:" in
+  *":$HOME/.local/bin:"*) ;;
+  *) export PATH="$HOME/.local/bin:$PATH" ;;
+esac
+
+# Enable OpenCode's hosted web search tools for non-OpenCode providers.
+export OPENCODE_ENABLE_EXA=1
+
+# direnv per-project environments
+if command -v direnv >/dev/null 2>&1; then
+  eval "$(direnv hook bash)"
+fi
+
+# uv completions
+if command -v uv >/dev/null 2>&1; then
+  eval "$(uv generate-shell-completion bash)"
+fi
+if command -v uvx >/dev/null 2>&1; then
+  eval "$(uvx --generate-shell-completion bash)"
+fi
+
+# pnpm
+export PNPM_HOME="$HOME/.local/share/pnpm"
+case ":$PATH:" in
+  *":$PNPM_HOME:"*) ;;
+  *) export PATH="$PNPM_HOME:$PATH" ;;
+esac
+
+# Shared aliases (also used by zsh on macOS)
+if [ -f "$HOME/.config/shell/aliases.sh" ]; then
+  . "$HOME/.config/shell/aliases.sh"
+fi
+
+# Machine-specific settings (unmanaged; see README "Per-machine files").
+if [ -f "$HOME/.config/shell/local.sh" ]; then
+  . "$HOME/.config/shell/local.sh"
+fi

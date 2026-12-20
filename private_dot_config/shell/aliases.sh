@@ -1,18 +1,21 @@
+# shellcheck shell=sh
+# Shared by zsh (macOS) and bash (Omarchy Linux); keep it POSIX-compatible.
+
 # Listings
 alias ll="eza -la"
 alias la="eza -a"
-alias lt="eza --tree"
+# Omarchy ships a richer lt (eza tree with git status); keep it there.
+if [ -z "${OMARCHY_PATH:-}" ]; then
+  alias lt="eza --tree"
+fi
 
 # Navigation
 alias md="mkdir -p"
 
 # Prefer Homebrew's newer rsync over the macOS system rsync.
-if [ -n "${HOMEBREW_PREFIX:-}" ]; then
+if [ -n "${HOMEBREW_PREFIX:-}" ] && [ -x "$HOMEBREW_PREFIX/bin/rsync" ]; then
+  # shellcheck disable=SC2139 # expanding now is intended
   alias rsync="$HOMEBREW_PREFIX/bin/rsync"
-elif [ -x /opt/homebrew/bin/rsync ]; then
-  alias rsync="/opt/homebrew/bin/rsync"
-elif [ -x /usr/local/bin/rsync ]; then
-  alias rsync="/usr/local/bin/rsync"
 fi
 
 # Git essentials

@@ -1,0 +1,2 @@
+# Machine-specific SSH hosts and overrides, included by ~/.ssh/config.
+# Created once by chezmoi and never managed afterwards.

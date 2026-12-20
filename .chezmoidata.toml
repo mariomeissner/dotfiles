@@ -1,14 +1,32 @@
 # Static defaults available to templates. Override per-machine in
-# ~/.config/chezmoi/chezmoi.toml under [data].
+# ~/.config/chezmoi/chezmoi.toml under [data]; `chezmoi init` keeps those
+# overrides when it regenerates that file.
 
 # yt-to-gobby is opt-in and off by default. It uploads YouTube transcripts to a
 # personal VPS over SSH, so it should only be enabled on personal machines. To
-# enable it, set enableYtToGobby = true in this machine's local chezmoi config.
+# enable it, set enableYtToGobby = true and hermesYtHost = "user@host" in this
+# machine's local chezmoi config.
 enableYtToGobby = false
+hermesYtHost = ""
 
-# Karabiner-Elements config that remaps a JIS physical keyboard to ANSI-style
-# symbols (the profile sets the virtual keyboard type to "ansi"). Only useful
-# on machines with a JIS keyboard, so it is opt-in. To enable it, set
-# enableKarabiner = true in this machine's local chezmoi config.
+# Karabiner-Elements and a config that remaps a JIS physical keyboard to
+# ANSI-style symbols (the profile sets the virtual keyboard type to "ansi").
+# Only useful on machines with a JIS keyboard, so it is opt-in. To enable it,
+# set enableKarabiner = true in this machine's local chezmoi config.
 enableKarabiner = false
 
+# Herdr (agent multiplexer) is opt-in: its installer, config, default folder
+# and agent integrations are skipped unless enableHerdr = true in this
+# machine's local chezmoi config. See README "Herdr" before enabling it.
+enableHerdr = false
+
+# Default cwd for new Herdr panes/tabs; `chezmoi apply` creates it when Herdr
+# is enabled. Override per-machine, e.g. herdrDefaultCwd = "~/Projects/myorg".
+herdrDefaultCwd = "~/Projects"
+
+# Asked for by `chezmoi init` (off by default). See README "1Password".
+use1PasswordSSH = false
+
+# Asked for by `chezmoi init` on macOS (off by default). Installs pam-reattach;
+# bootstrap.sh offers to write /etc/pam.d/sudo_local (you approve the sudo step).
+enableTouchIdSudo = false

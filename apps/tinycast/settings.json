@@ -1,0 +1,83 @@
+{
+  "general": {
+    "launcherShortcut": "option+space",
+    "showInMenuBar": false
+  },
+  "clipboard": {
+    "enabled": true,
+    "retentionDays": 30,
+    "disabledApps": [
+      "com.1password.1password",
+      "com.apple.keychainaccess",
+      "com.apple.Passwords"
+    ]
+  },
+  "calendar": {
+    "menuBar": "meetingTitle"
+  },
+  "windowManagement": {
+    "enabled": true,
+    "shortcuts": {
+      "left-half": "ctrl+option+left",
+      "right-half": "ctrl+option+right",
+      "top-half": "ctrl+option+up",
+      "bottom-half": "ctrl+option+down",
+      "top-left-quarter": "ctrl+option+u",
+      "top-right-quarter": "ctrl+option+i",
+      "bottom-left-quarter": "ctrl+option+j",
+      "bottom-right-quarter": "ctrl+option+k",
+      "first-third": "ctrl+option+d",
+      "center-third": "ctrl+option+f",
+      "last-third": "ctrl+option+g",
+      "first-two-thirds": "ctrl+option+e",
+      "last-two-thirds": "ctrl+option+t",
+      "maximize": "ctrl+option+return",
+      "center": "ctrl+option+c",
+      "restore": "ctrl+option+delete",
+      "next-display": "ctrl+option+cmd+right",
+      "previous-display": "ctrl+option+cmd+left"
+    }
+  },
+  "hyperKey": {
+    "key": "capsLock",
+    "includesShift": true,
+    "quickPress": "originalKey"
+  },
+  "applications": {
+    "apps": {
+      "com.ardia.browser": {
+        "shortcut": "hyper+a"
+      },
+      "com.google.Chrome": {
+        "shortcut": "hyper+b"
+      },
+      "com.anthropic.claudefordesktop": {
+        "shortcut": "hyper+c"
+      },
+      "com.t3tools.t3code": {
+        "shortcut": "hyper+d"
+      },
+      "com.mitchellh.ghostty": {
+        "shortcut": "hyper+t"
+      },
+      "com.tinyspeck.slackmacgap": {
+        "shortcut": "hyper+s"
+      },
+      "com.1password.1password": {
+        "shortcut": "hyper+p"
+      },
+      "com.apple.finder": {
+        "shortcut": "hyper+f"
+      },
+      "com.microsoft.VSCode": {
+        "shortcut": "hyper+v"
+      },
+      "com.todesktop.230313mzl4w4u92": {
+        "shortcut": "hyper+g"
+      },
+      "com.raycast.agents": {
+        "shortcut": "hyper+r"
+      }
+    }
+  }
+}

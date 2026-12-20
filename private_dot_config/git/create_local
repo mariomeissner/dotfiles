@@ -1,0 +1,3 @@
+# Machine-specific Git settings, included last by ~/.gitconfig.
+# Created once by chezmoi and never managed afterwards. See README
+# "Per-machine files" for a multiple-identity example.

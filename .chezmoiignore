@@ -1,11 +1,17 @@
-/README.md
-/AGENTS.md
-/Brewfile
-/scripts/
+# Repo/source files that should not be copied into $HOME.
+README.md
+AGENTS.md
+bootstrap.sh
+justfile
+Brewfile
+packages-linux.txt
+scripts/
+# App settings that chezmoi links to in place (see README "Tinycast").
+apps/
 
 # Coding-agent CLI state is intentionally not managed by chezmoi. Use seed
-# scripts for new-machine bootstrap, then let the tools and plugins own their
-# app-state drift.
+# scripts for new-machine bootstrap, then let the tools, plugins, and Herdr own
+# their app-state drift.
 .claude
 .codex
 
@@ -16,7 +22,35 @@
 .config/zsh/custom/yt-to-gobby.zsh
 {{ end -}}
 
+{{ if not .enableHerdr -}}
+# Herdr is opt-in; skip its config unless enableHerdr is set.
+.config/herdr
+{{ end -}}
+
 {{ if not .enableKarabiner -}}
 # Karabiner JIS remaps are opt-in; skip them unless enableKarabiner is set.
 .config/karabiner
+{{ end -}}
+
+{{ if eq .chezmoi.os "darwin" -}}
+# The bash layer is for Omarchy Linux only; macOS uses zsh.
+.bashrc
+{{ end -}}
+
+{{ if eq .chezmoi.os "linux" -}}
+# Omarchy Linux stays on bash, so the zsh setup is macOS-only.
+.zprofile
+.zshrc
+.zsh_plugins.txt
+.config/zsh
+
+# macOS-only apps.
+.config/karabiner
+.config/tinycast
+
+# Omarchy generates these (theme colors, its tmux-mirroring Herdr keymap);
+# managing them here would fight Omarchy's theme switching and updates.
+.config/ghostty
+.config/starship.toml
+.config/herdr
 {{ end -}}

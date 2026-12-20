@@ -5,7 +5,7 @@ allowed-tools: Bash(chezmoi status:*), Bash(chezmoi diff:*), Bash(chezmoi manage
 ---
 
 You are auditing the state of this machine's **chezmoi** dotfiles and producing a
-classified catch-up plan. This repo (`/Users/mario/Projects/personal/dotfiles`) is
+classified catch-up plan. This repo (wherever `chezmoi source-path` points) is
 itself the chezmoi **source directory**, so "the repo" and "the chezmoi source" are
 the same tree.
 
