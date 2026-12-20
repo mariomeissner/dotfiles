@@ -455,7 +455,10 @@ Machine-specific guidelines go in `~/.config/agents/local.md` (never
 committed).
 
 - Claude Code: `~/.claude/CLAUDE.md` imports both files with `@path`, so it
-  never goes stale.
+  never goes stale. That stub is still needed: Claude Code documents no
+  user-level AGENTS.md. In projects it reads `AGENTS.md` directly (since
+  v2.1.277) unless the repo has a CLAUDE.md or CLAUDE.local.md, so repos
+  only need AGENTS.md.
 - Codex (`~/.codex/AGENTS.md`), Grok (`~/.grok/AGENTS.md`) and OMP
   (`~/.omp/agent/AGENTS.md`): no import syntax, so they get a generated copy
   of shared + local.
