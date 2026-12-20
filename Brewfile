@@ -25,6 +25,9 @@ brew "dust"
 brew "dua-cli"
 brew "yazi"
 brew "shellcheck"
+brew "yq"
+brew "ffmpeg"
+brew "mosh"
 
 # Shell
 brew "starship"
@@ -70,6 +73,11 @@ cask "1password-cli"
 # Window / input helpers
 cask "alt-tab"
 cask "mos"
+cask "finicky"  # routes links to a browser or app; rules live in ~/.finicky.js (not managed)
+
+# Media and usage
+cask "spotify"
+cask "openusage"  # AI usage tracker for coding agents
 
 # Containers
 cask "orbstack"
@@ -82,10 +90,29 @@ cask "font-mononoki-nerd-font"
 cask "font-biz-udgothic"
 
 # Opt-in entries. run_onchange_10_packages.sh.tmpl sets these variables from
-# chezmoi data (enableKarabiner, enableTouchIdSudo). brew only passes HOMEBREW_*
-# variables through to the Brewfile.
+# chezmoi data (enableKarabiner, enableTouchIdSudo, enableWorkTools). brew only
+# passes HOMEBREW_* variables through to the Brewfile.
 cask "karabiner-elements" if ENV["HOMEBREW_DOTFILES_KARABINER"] == "1"
 brew "pam-reattach" if ENV["HOMEBREW_DOTFILES_TOUCH_ID_SUDO"] == "1"
+
+# Cloud, Kubernetes and CI tools for a work machine (enableWorkTools).
+if ENV["HOMEBREW_DOTFILES_WORK_TOOLS"] == "1"
+  brew "awscli"
+  brew "cloudflared"
+  brew "pulumi"
+  brew "kubernetes-cli"
+  brew "kubectx"
+  brew "kustomize"
+  brew "helm"
+  brew "k9s"
+  brew "actionlint"
+  brew "gitleaks"
+  brew "openvpn"
+  tap "schpet/tap"
+  brew "schpet/tap/linear"
+  tap "buildio/cli"
+  brew "buildio/cli/bld"
+end
 
 # Manual / future:
 # - App Store automation can be added later with `mas "App", id: 123`.

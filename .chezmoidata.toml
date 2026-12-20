@@ -11,6 +11,8 @@ hermesYtHost = ""
 
 # Karabiner-Elements and a config that remaps a JIS physical keyboard to
 # ANSI-style symbols (the profile sets the virtual keyboard type to "ansi").
+# It also swaps Control and Caps Lock, so Caps Lock, which Tinycast uses as
+# the Hyper key, sits where it does on a US keyboard.
 # Only useful on machines with a JIS keyboard, so it is opt-in. To enable it,
 # set enableKarabiner = true in this machine's local chezmoi config.
 enableKarabiner = false
@@ -30,3 +32,11 @@ use1PasswordSSH = false
 # Asked for by `chezmoi init` on macOS (off by default). Installs pam-reattach;
 # bootstrap.sh offers to write /etc/pam.d/sudo_local (you approve the sudo step).
 enableTouchIdSudo = false
+
+# Cloud, Kubernetes and CI command-line tools (see the Brewfile). Off by
+# default; set enableWorkTools = true in a work machine's local chezmoi config.
+enableWorkTools = false
+
+# The Dock hook adds this repo's apps to the Dock (it never removes any). Set
+# enableDock = false in a machine's local chezmoi config to keep its Dock as is.
+enableDock = true

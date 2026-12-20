@@ -27,12 +27,14 @@ then apply intentionally.
 - Python tooling via `uv`
 - Ghostty terminal appearance
 - Tinycast launcher, clipboard and window-management settings
-- Shared AI guidelines for Claude Code, Codex, Grok and OMP
+- Shared AI guidelines for Claude Code, Codex, OpenCode, Grok and OMP
 - Selected macOS defaults
 - Dock setup
 - A small set of personal helper scripts
 - Empty per-machine files for local customisation
-- Karabiner-Elements JIS→ANSI remaps (opt-in via `enableKarabiner`)
+- Karabiner-Elements JIS→ANSI remaps, with Control and Caps Lock swapped so
+  the Hyper key sits in the US position (opt-in via `enableKarabiner`)
+- Cloud, Kubernetes and CI command-line tools (opt-in via `enableWorkTools`)
 - Touch ID for sudo (opt-in via `enableTouchIdSudo`)
 
 ## Quick Start
@@ -146,7 +148,8 @@ every question again.
 - `dot_zshrc`: interactive zsh setup (macOS).
 - `dot_bashrc`: Omarchy's stock `~/.bashrc` plus a personal layer (Linux).
 - `private_dot_config/shell/aliases.sh`: aliases shared by zsh and bash.
-- `private_dot_config/agents/AGENTS.md`: the shared AI guidelines.
+- `agents/`: the personal AI guidelines (`rules/`) and their generator
+  (`sync.sh`, installed as `agents-sync`).
 - `create_*` files: empty per-machine files, created once and never managed.
 - `apps/`: app settings that chezmoi links to in place (Tinycast).
 - `dot_zsh_plugins.txt`: Antidote plugin list.
@@ -176,19 +179,21 @@ Current hooks:
   `enableHerdr` is on).
 - `run_onchange_10_packages.sh.tmpl`: run `brew bundle` on macOS, or
   `omarchy pkg add` with `packages-linux.txt` on Linux. It passes
-  `enableKarabiner` and `enableTouchIdSudo` to the Brewfile, which installs
-  Karabiner-Elements and pam-reattach only when they are on.
+  `enableKarabiner`, `enableTouchIdSudo` and `enableWorkTools` to the
+  Brewfile, which installs Karabiner-Elements, pam-reattach and the work
+  tools only when they are on.
 - `run_onchange_15_mise-install.sh.tmpl`: run `mise install`.
 - `run_onchange_20_macos-defaults.sh.tmpl`: apply selected macOS defaults
   (macOS only).
-- `run_onchange_30_dock.sh.tmpl`: add selected apps to the Dock (macOS only).
+- `run_onchange_30_dock.sh.tmpl`: add this repo's apps to the Dock (macOS
+  only; skipped when `enableDock` is off).
 - `run_onchange_35_vendor-installers.sh.tmpl`: run idempotent installers for
   vendor-managed tools. On macOS it tries every installer, then fails if any
   failed, so the next apply retries.
 - `run_onchange_40_yt-to-gobby.sh.tmpl`: prepare helper-script dependencies
   (only when `enableYtToGobby` is set; otherwise renders empty and is skipped).
-- `run_onchange_after_50_agent-guidelines.sh.tmpl`: regenerate each agent's
-  guidelines when the shared or local guidelines change.
+- `run_onchange_after_50_agents-sync.sh.tmpl`: regenerate each agent's
+  guidelines when the personal rules or the generator change.
 
 The macOS defaults and Dock hooks restart Dock after changing preferences or
 items. They verify the `com.apple.Dock.agent` launch service comes back and
@@ -223,8 +228,9 @@ Command-line tools:
 - `shellcheck`: lints shell scripts (`just lint`).
 - `starship`: renders the shell prompt.
 - `antidote`: manages zsh plugins.
-- `uv`: manages Python tools and project environments. Its cache is kept in a
-  workspace-local `.uv-cache/` so sandboxed commands do not require approval.
+- `uv`: manages Python tools and project environments. Its cache stays in
+  the default `~/.cache/uv`; `scripts/seed-claude.sh` lets the Claude and
+  Codex sandboxes write there.
 - `mise`: manages runtime versions such as Node.
 - `pnpm`: manages JavaScript packages.
 - `yt-dlp`: downloads video and metadata for personal workflows.
@@ -238,7 +244,8 @@ Vendor-managed command-line tools:
   `~/.local/bin/claude` and `~/.local/share/claude/`; user settings and history
   live under `~/.claude/`. This repo does not manage `~/.claude` with chezmoi.
   `sh scripts/seed-claude.sh` writes baseline settings and the status line,
-  merging into an existing `settings.json` (existing values win).
+  merging into an existing `settings.json` (existing values win). It also
+  lets the Claude and Codex sandboxes write to the uv cache.
 - Codex CLI, Grok CLI, OMP and (with `enableHerdr`) Herdr: installed with
   their official standalone installers. Their binaries live in `~/.local/bin`, ahead of application or
   package-manager copies on `PATH`. The installer hook bootstraps a missing
@@ -290,6 +297,10 @@ Applications:
 - 1Password CLI: command-line access to 1Password (`op run`).
 - AltTab: window switcher.
 - Mos: mouse scrolling helper.
+- Finicky: routes links to a browser or app. Its rules stay in an unmanaged
+  `~/.finicky.js`.
+- Spotify: music.
+- OpenUsage: usage tracker for coding agents.
 - OrbStack: local containers and Linux machines.
 - Karabiner-Elements: only with `enableKarabiner`.
 
@@ -403,7 +414,7 @@ op run --env-file=.env.op -- some-command
 ## Per-Machine Files
 
 The repo is shared by every machine, personal and work. Each machine adapts
-through four unmanaged files. chezmoi creates them once, nearly empty, and
+through three unmanaged files. chezmoi creates them once, nearly empty, and
 never touches them again. Everything works when they are missing.
 
 | Purpose | File | Loaded by |
@@ -411,7 +422,6 @@ never touches them again. Everything works when they are missing.
 | Shell | `~/.config/shell/local.sh` | sourced last by `~/.zshrc` and `~/.bashrc` |
 | Git | `~/.config/git/local` | `[include]` at the end of `~/.gitconfig` |
 | SSH | `~/.ssh/config.local` | `Include` near the top of `~/.ssh/config` |
-| AI guidelines | `~/.config/agents/local.md` | after the shared guidelines (see below) |
 
 Values that templates use, such as `herdrDefaultCwd`, have one default in
 `.chezmoidata.toml`; override them per machine under `[data]` in
@@ -446,24 +456,35 @@ email Git would use in the current repository.
 
 ## AI Guidelines
 
-One public file, `private_dot_config/agents/AGENTS.md`, holds the guidelines
-every coding agent shares; it is installed at `~/.config/agents/AGENTS.md`.
-Machine-specific guidelines go in `~/.config/agents/local.md` (never
-committed).
+Guidelines are built from layers. A layer is a folder with a `rules/`
+directory of Markdown files, linked into `~/.config/agents/layers.d/`. This
+repo links its own `agents/` folder there as `10-personal`. Another repo, such
+as a private work repo, adds a layer by linking its own folder with a later
+name, for example `50-work`. A machine-only layer works the same way.
 
-- Claude Code: `~/.claude/CLAUDE.md` imports both files with `@path`, so it
-  never goes stale. That stub is still needed: Claude Code documents no
-  user-level AGENTS.md. In projects it reads `AGENTS.md` directly (since
-  v2.1.277) unless the repo has a CLAUDE.md or CLAUDE.local.md, so repos
-  only need AGENTS.md.
-- Codex (`~/.codex/AGENTS.md`), Grok (`~/.grok/AGENTS.md`) and OMP
-  (`~/.omp/agent/AGENTS.md`): no import syntax, so they get a generated copy
-  of shared + local.
+`agents-sync` joins the linked layers in name order and writes one file per
+installed agent:
 
-`scripts/agent-guidelines.sh` writes these (only for agents that are
-installed), backing up any file it did not generate. `--check` reports drift,
-including the shared file against the repo. `chezmoi apply` reruns it when
-either file changes. `~/.claude/CLAUDE.local.md` is no longer loaded.
+| Agent | File |
+|---|---|
+| Claude Code | `~/.claude/CLAUDE.md` |
+| Codex | `~/.codex/AGENTS.md` |
+| OpenCode | `~/.config/opencode/AGENTS.md` |
+| Grok | `~/.grok/AGENTS.md` |
+| OMP | `~/.omp/agent/AGENTS.md` |
+
+These files are generated copies, so run `agents-sync` after editing a rule.
+`chezmoi apply` runs it when the personal rules change, and
+`agents-sync --check` (also in `just doctor` and `just check`) reports a file
+that is missing or stale. A rule file whose front matter names `targets`
+reaches only those agents; `rules/90-omp.md` is for OMP alone.
+
+`agents-sync` runs a pinned [rulesync](https://github.com/dyoshikawa/rulesync)
+through `npx`, so it needs Node. It overwrites the files above without a
+backup, and replaces a symlink left there by an older setup.
+
+`~/.config/agents/local.md` from the previous design is no longer read. Move
+anything you still want into a layer, then delete it.
 
 ## Tinycast
 

@@ -4,7 +4,7 @@ set -eu
 
 # Brewfile checksum: {{ include "Brewfile" | sha256sum }}
 # Optional Brewfile entries follow chezmoi data; changing a flag reruns this:
-# enableKarabiner={{ .enableKarabiner }} enableTouchIdSudo={{ .enableTouchIdSudo }}
+# enableKarabiner={{ .enableKarabiner }} enableTouchIdSudo={{ .enableTouchIdSudo }} enableWorkTools={{ .enableWorkTools }}
 
 . "{{ .chezmoi.sourceDir }}/scripts/lib.sh"
 brew_shellenv
@@ -12,6 +12,7 @@ brew_shellenv
 export HOMEBREW_NO_AUTO_UPDATE=1
 export HOMEBREW_DOTFILES_KARABINER={{ if .enableKarabiner }}1{{ else }}0{{ end }}
 export HOMEBREW_DOTFILES_TOUCH_ID_SUDO={{ if .enableTouchIdSudo }}1{{ else }}0{{ end }}
+export HOMEBREW_DOTFILES_WORK_TOOLS={{ if .enableWorkTools }}1{{ else }}0{{ end }}
 
 BREWFILE="{{ .chezmoi.sourceDir }}/Brewfile"
 echo "Running brew bundle with $BREWFILE"

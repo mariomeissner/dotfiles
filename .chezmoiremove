@@ -1,2 +1,4 @@
 # Moved to ~/.config/shell/aliases.sh so bash and zsh share one alias file.
 .config/zsh/aliases.zsh
+# Replaced by the layers in ~/.config/agents/layers.d.
+.config/agents/AGENTS.md

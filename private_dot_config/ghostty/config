@@ -23,6 +23,9 @@ shell-integration-features = no-cursor
 cursor-style = block
 cursor-style-blink = false
 mouse-hide-while-typing = true
+# Smoother scrolling: finer trackpad steps, single-line mouse-wheel ticks
+# (defaults are precision:1, discrete:3).
+mouse-scroll-multiplier = precision:0.7,discrete:1
 
 # Clipboard
 copy-on-select = clipboard
