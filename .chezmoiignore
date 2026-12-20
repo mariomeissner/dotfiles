@@ -1,9 +1,13 @@
 # Repo/source files that should not be copied into $HOME.
 README.md
 AGENTS.md
+bootstrap.sh
+justfile
 Brewfile
 packages-linux.txt
 scripts/
+# App settings that chezmoi links to in place (see README "Tinycast").
+apps/
 
 # Coding-agent CLI state is intentionally not managed by chezmoi. Use seed
 # scripts for new-machine bootstrap, then let the tools, plugins, and Herdr own
@@ -16,6 +20,11 @@ scripts/
 .local/bin/yt-to-gobby
 .local/share/yt-to-gobby
 .config/zsh/custom/yt-to-gobby.zsh
+{{ end -}}
+
+{{ if not .enableHerdr -}}
+# Herdr is opt-in; skip its config unless enableHerdr is set.
+.config/herdr
 {{ end -}}
 
 {{ if not .enableKarabiner -}}
@@ -36,8 +45,8 @@ scripts/
 .config/zsh
 
 # macOS-only apps.
-.config/cmux
 .config/karabiner
+.config/tinycast
 
 # Omarchy generates these (theme colors, its tmux-mirroring Herdr keymap);
 # managing them here would fight Omarchy's theme switching and updates.

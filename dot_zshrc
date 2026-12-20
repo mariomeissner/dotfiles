@@ -1,6 +1,9 @@
 # Keep login-shell path setup in ~/.zprofile. This file is for interactive zsh.
 
-# History
+# History (macOS's /etc/zshrc defaults to 2000 lines in memory, 1000 saved)
+HISTFILE="${HISTFILE:-$HOME/.zsh_history}"
+HISTSIZE=100000
+SAVEHIST=100000
 setopt INC_APPEND_HISTORY
 setopt HIST_IGNORE_DUPS
 setopt HIST_IGNORE_ALL_DUPS
@@ -10,12 +13,14 @@ setopt HIST_REDUCE_BLANKS
 export YSU_MESSAGE_POSITION="after"
 
 # Antidote plugins
-if [ -f /opt/homebrew/share/antidote/antidote.zsh ] && [ -f "$HOME/.zsh_plugins.txt" ]; then
-  . /opt/homebrew/share/antidote/antidote.zsh
+antidote_zsh="${HOMEBREW_PREFIX:-/opt/homebrew}/share/antidote/antidote.zsh"
+if [ -f "$antidote_zsh" ] && [ -f "$HOME/.zsh_plugins.txt" ]; then
+  . "$antidote_zsh"
   if ! antidote load "$HOME/.zsh_plugins.txt"; then
     print -u2 "warning: Antidote plugins failed to load"
   fi
 fi
+unset antidote_zsh
 
 # Keep standard completions working if Antidote or ez-compinit fails to load.
 if (( ! ${+functions[compdef]} )); then
@@ -58,12 +63,20 @@ fi
 
 # uv / local Python tools
 export PATH="$HOME/.local/bin:$PATH"
-if command -v uv >/dev/null 2>&1; then
-  eval "$(uv generate-shell-completion zsh)"
-fi
-if command -v uvx >/dev/null 2>&1; then
-  eval "$(uvx --generate-shell-completion zsh)"
-fi
+# Generating uv/uvx completions costs ~25 ms per shell, so cache them and
+# regenerate whenever the binary is newer than the cache (e.g. after upgrades).
+_cached_completion() {
+  local cache="$HOME/.local/state/zsh/completions/$1.zsh" bin=$2
+  shift 2
+  if [[ ! -s $cache || $bin -nt $cache ]]; then
+    mkdir -p "${cache:h}"
+    "$@" >| "$cache" 2>/dev/null || { rm -f "$cache"; return; }
+  fi
+  source "$cache"
+}
+(( $+commands[uv] )) && _cached_completion uv "$commands[uv]" uv generate-shell-completion zsh
+(( $+commands[uvx] )) && _cached_completion uvx "$commands[uvx]" uvx --generate-shell-completion zsh
+unfunction _cached_completion
 
 # pnpm
 export PNPM_HOME="$HOME/Library/pnpm"
@@ -85,7 +98,8 @@ for config_file in "$HOME"/.config/zsh/custom/*.zsh(N); do
   . "$config_file"
 done
 
-# Starship cache. ~/.cache is blocked by macOS privacy metadata on this machine.
+# Starship cache. Kept out of ~/.cache, which macOS privacy metadata can make
+# unwritable for sandboxed tools.
 export STARSHIP_CACHE="${STARSHIP_CACHE:-$HOME/.local/state/starship}"
 [ -d "$STARSHIP_CACHE" ] || mkdir -p "$STARSHIP_CACHE" 2>/dev/null
 
@@ -93,4 +107,8 @@ export STARSHIP_CACHE="${STARSHIP_CACHE:-$HOME/.local/state/starship}"
 if command -v starship >/dev/null 2>&1; then
   eval "$(starship init zsh)"
 fi
-[ -f ~/.cli-proxy-api/claude-glm.zsh ] && source ~/.cli-proxy-api/claude-glm.zsh
+
+# Machine-specific settings (unmanaged; see README "Per-machine files").
+if [ -f "$HOME/.config/shell/local.sh" ]; then
+  . "$HOME/.config/shell/local.sh"
+fi

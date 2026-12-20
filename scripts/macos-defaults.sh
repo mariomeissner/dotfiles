@@ -3,35 +3,9 @@ set -eu
 
 echo "Applying macOS defaults..."
 
-restart_dock() {
-  uid=$(id -u)
-  service="gui/$uid/com.apple.Dock.agent"
-
-  killall Dock >/dev/null 2>&1 || true
-
-  i=0
-  while [ "$i" -lt 20 ]; do
-    if launchctl print "$service" 2>/dev/null | grep -q "state = running"; then
-      return 0
-    fi
-    i=$((i + 1))
-    sleep 0.25
-  done
-
-  echo "Dock did not restart automatically; kickstarting $service..."
-  launchctl kickstart -k "$service" >/dev/null 2>&1 || true
-
-  i=0
-  while [ "$i" -lt 20 ]; do
-    if launchctl print "$service" 2>/dev/null | grep -q "state = running"; then
-      return 0
-    fi
-    i=$((i + 1))
-    sleep 0.25
-  done
-
-  echo "Warning: Dock still does not appear to be running."
-}
+script_dir="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
+# shellcheck source=lib.sh
+. "$script_dir/lib.sh"
 
 ###############################################################################
 # Dock
@@ -128,5 +102,11 @@ defaults read com.apple.screencapture location 2>/dev/null || echo "unknown"
 printf "  Click wallpaper to show desktop: "
 defaults read com.apple.WindowManager EnableStandardClickToShowDesktop 2>/dev/null || echo "unknown"
 
+# Key repeat and press-and-hold are read at login (and by each app at launch),
+# so record when they were written; bootstrap.sh compares this with the login.
+mkdir -p "$HOME/.local/state/dotfiles"
+touch "$HOME/.local/state/dotfiles/macos-defaults-applied"
+
 echo
-echo "macOS defaults applied. Some settings may require logout or restart."
+echo "macOS defaults applied. Log out and back in (or restart) for key repeat"
+echo "and press-and-hold to take effect."

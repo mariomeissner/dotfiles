@@ -77,10 +77,18 @@
 
 # Written by `gh auth setup-git`; kept here so HTTPS remotes authenticate via
 # the gh token instead of prompting. The empty `helper =` resets any inherited
-# helper (e.g. osxkeychain) before adding gh's.
+# helper (e.g. osxkeychain) before adding gh's. On macOS gh is called by its
+# full path, since apps started from the Dock don't have Homebrew on PATH.
+{{- $gh := "gh" }}
+{{- if eq .chezmoi.os "darwin" }}{{ $gh = "/opt/homebrew/bin/gh" }}{{ end }}
 [credential "https://github.com"]
 	helper =
-	helper = !gh auth git-credential
+	helper = !{{ $gh }} auth git-credential
 [credential "https://gist.github.com"]
 	helper =
-	helper = !gh auth git-credential
+	helper = !{{ $gh }} auth git-credential
+
+# Machine-specific settings (unmanaged), included last so they win. See
+# README "Per-machine files", e.g. a second email for work repositories.
+[include]
+	path = ~/.config/git/local

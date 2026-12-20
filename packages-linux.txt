@@ -11,6 +11,7 @@ git-delta
 direnv
 just
 hyperfine
+shellcheck
 
 # Files and disk
 yazi

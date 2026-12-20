@@ -1,3 +1,6 @@
+{{- if not .hermesYtHost -}}
+{{-   fail "enableYtToGobby is on but hermesYtHost is empty: add hermesYtHost = \"user@host\" under [data] in ~/.config/chezmoi/chezmoi.toml, or set enableYtToGobby = false" -}}
+{{- end -}}
 # yt-to-gobby: local YouTube transcript fetch -> Hermes VPS.
 export HERMES_YT_HOST="{{ .hermesYtHost }}"
 export HERMES_YT_REMOTE_DIR="${HERMES_YT_REMOTE_DIR:-/root/inbox/youtube-transcripts/incoming}"

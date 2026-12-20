@@ -1,4 +1,7 @@
 {{- if .enableYtToGobby -}}
+{{- if not .hermesYtHost -}}
+{{-   fail "enableYtToGobby is on but hermesYtHost is empty: add hermesYtHost = \"user@host\" under [data] in ~/.config/chezmoi/chezmoi.toml, or set enableYtToGobby = false" -}}
+{{- end -}}
 #!/bin/sh
 set -eu
 
