@@ -248,7 +248,8 @@ Vendor-managed command-line tools:
   live under `~/.claude/`. This repo does not manage `~/.claude` with chezmoi.
   `sh scripts/seed-claude.sh` writes baseline settings and the status line,
   merging into an existing `settings.json` (existing values win). It also
-  lets the Claude and Codex sandboxes write to the uv cache.
+  lets the Claude and Codex sandboxes write to the uv cache, and keeps Claude
+  session history for a year instead of the default 30 days.
 - Codex CLI, Grok CLI, OMP and (with `enableHerdr`) Herdr: installed with
   their official standalone installers. Their binaries live in `~/.local/bin`, ahead of application or
   package-manager copies on `PATH`. The installer hook bootstraps a missing

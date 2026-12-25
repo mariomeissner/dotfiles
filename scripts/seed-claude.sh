@@ -111,6 +111,7 @@ cat >"$baseline" <<'EOF'
     }
   },
   "enabledPlugins": {},
+  "cleanupPeriodDays": 365,
   "includeCoAuthoredBy": false,
   "enableWorkflows": true,
   "effortLevel": "high",
