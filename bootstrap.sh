@@ -427,12 +427,16 @@ fi
 # --------------------------------------------------------------------------
 if [ "$OS" = Darwin ]; then
   step "Tinycast settings"
-  # Tinycast records the Settings File mirror in its own preferences. (It only
-  # writes settings.json back when a setting changes, so the file can't tell.)
+  # The apply turns the mirror on (scripts/tinycast.js). Tinycast creates the
+  # "onboarded" file when its first-run setup is done.
   if [ "$(defaults read com.abueammar.tinycast settingsFileEnabled 2>/dev/null)" = 1 ]; then
     ok "Tinycast's settings file mirror is on"
   elif [ -d /Applications/Tinycast.app ]; then
-    later "Tinycast: open it, grant Accessibility when asked, then Settings > Backup > Settings File: turn on and choose Import"
+    later "Tinycast: turn on its settings file: osascript -l JavaScript \"$SRC/scripts/tinycast.js\", then reopen Tinycast"
+  fi
+  if [ -d /Applications/Tinycast.app ] &&
+    [ ! -e "$HOME/Library/Application Support/com.abueammar.tinycast/onboarded" ]; then
+    later "Tinycast: open it and grant Accessibility when asked"
   fi
   # Key repeat and press-and-hold only take effect after logging in again.
   # shellcheck source=scripts/lib.sh disable=SC1091

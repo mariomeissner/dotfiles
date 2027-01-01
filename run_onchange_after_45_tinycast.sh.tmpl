@@ -1,0 +1,8 @@
+{{ if eq .chezmoi.os "darwin" -}}
+#!/bin/sh
+set -eu
+
+# tinycast.js checksum: {{ include "scripts/tinycast.js" | sha256sum }}
+
+osascript -l JavaScript "{{ .chezmoi.sourceDir }}/scripts/tinycast.js"
+{{ end -}}

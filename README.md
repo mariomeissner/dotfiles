@@ -195,6 +195,8 @@ Current hooks:
   failed, so the next apply retries.
 - `run_onchange_40_yt-to-gobby.sh.tmpl`: prepare helper-script dependencies
   (only when `enableYtToGobby` is set; otherwise renders empty and is skipped).
+- `run_onchange_after_45_tinycast.sh.tmpl`: turn on Tinycast's settings file
+  and add its custom commands (macOS only).
 - `run_onchange_after_50_agents-sync.sh.tmpl`: regenerate each agent's
   guidelines when the personal rules or the generator change.
 
@@ -327,7 +329,6 @@ Some setup remains intentionally manual:
   Recording, and Full Disk Access
 - Sign-ins: 1Password, browsers, Slack, Notion, Zoom
 - 1Password SSH agent and SSH key (the bootstrap explains the steps)
-- Tinycast's settings file mirror (see [Tinycast](#tinycast))
 - App-specific settings for editors and browsers
 - Ardia: no settings file is managed here. Turn on **Settings › General ›
   Sync** (free, end-to-end encrypted files in iCloud Drive › Ardia Sync, no
@@ -498,12 +499,18 @@ every settings change and keeps the symlink, so changes made in the app show
 up as a `git diff` in the source repo: commit or discard them. Keys the file
 leaves out keep the app's own values.
 
-Tinycast only mirrors its settings to the file once you turn it on: open
-Tinycast, then Settings > Backup > Settings File, turn it on and choose
-**Import**. After that, edits in either place sync both ways; Tinycast writes
-the file back (listing every setting) the next time you change something in
-the app. The file must
-stay strict JSON (no comments).
+`chezmoi apply` runs `scripts/tinycast.js`, which turns on the settings file
+(Settings > Backup > Settings File) so Tinycast imports it at its next launch.
+After that, edits in either place sync both ways; Tinycast writes the file back
+(listing every setting) the next time you change something in the app. The file
+must stay strict JSON (no comments).
+
+Tinycast keeps custom commands and their shortcuts out of the settings file, so
+`scripts/tinycast.js` also writes those into Tinycast's preferences. To add
+one, edit `COMMANDS` there. It keeps commands made in the app, but it does not
+copy them back to this repo. If Tinycast is open, quit and reopen it to load
+the change. Tinycast does not document this format, so an update could break it
+(written for 0.23.0).
 
 Current choices: Option+Space opens the launcher, clipboard history keeps 30
 days and skips password managers, no menu bar icon, and the next meeting title
@@ -516,10 +523,8 @@ out of `windowManagement.shortcuts` is unbound. Tinycast needs Accessibility
 permission (System Settings > Privacy & Security) to move windows.
 
 Caps Lock is the Hyper key (Ctrl+Option+Cmd+Shift while held; a tap on its own
-does nothing). Hyper + Escape turns Caps Lock on or off. Tinycast keeps custom
-commands out of its settings file, so on a new Mac run **Create Custom
-Command** with `~/.local/bin/toggle-caps-lock`, then give it that shortcut in
-Settings > Commands. Hyper + a letter opens or switches to an app:
+does nothing). Hyper + Escape turns Caps Lock on or off, through
+`~/.local/bin/toggle-caps-lock`. Hyper + a letter opens or switches to an app:
 
 | Key | App | Key | App |
 |---|---|---|---|
