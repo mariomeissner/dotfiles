@@ -41,7 +41,10 @@
   "hyperKey": {
     "key": "capsLock",
     "includesShift": true,
-    "quickPress": "originalKey"
+    "quickPress": "none"
+  },
+  "commands": {
+    "enabled": true
   },
   "applications": {
     "apps": {

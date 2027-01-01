@@ -1,0 +1,26 @@
+#!/usr/bin/osascript -l JavaScript
+ObjC.import('IOKit');
+ObjC.bindFunction('IOServiceMatching', ['@', ['char *']]);
+ObjC.bindFunction('IOServiceGetMatchingService', ['unsigned int', ['unsigned int', '@']]);
+ObjC.bindFunction('mach_task_self', ['unsigned int', []]);
+ObjC.bindFunction('IOServiceOpen', ['int', ['unsigned int', 'unsigned int', 'unsigned int', 'unsigned int *']]);
+ObjC.bindFunction('IOHIDGetModifierLockState', ['int', ['unsigned int', 'int', 'bool *']]);
+ObjC.bindFunction('IOHIDSetModifierLockState', ['int', ['unsigned int', 'int', 'bool']]);
+
+const HID_PARAM_CONNECT = 1;
+const CAPS_LOCK = 1;
+
+function check(code, step) {
+  if (code !== 0) throw new Error(`${step} failed with code ${code}`);
+}
+
+function run() {
+  const connection = Ref('unsigned int');
+  const isOn = Ref('bool');
+  const service = $.IOServiceGetMatchingService(0, $.IOServiceMatching('IOHIDSystem'));
+  check($.IOServiceOpen(service, $.mach_task_self(), HID_PARAM_CONNECT, connection), 'Connecting to the keyboard system');
+  check($.IOHIDGetModifierLockState(connection[0], CAPS_LOCK, isOn), 'Reading Caps Lock');
+  const turnOn = !isOn[0];
+  check($.IOHIDSetModifierLockState(connection[0], CAPS_LOCK, turnOn), 'Setting Caps Lock');
+  return `Caps Lock ${turnOn ? 'on' : 'off'}`;
+}

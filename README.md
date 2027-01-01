@@ -515,9 +515,11 @@ names come from Tinycast's `WindowCommand.swift`; a command the file leaves
 out of `windowManagement.shortcuts` is unbound. Tinycast needs Accessibility
 permission (System Settings > Privacy & Security) to move windows.
 
-Caps Lock is the Hyper key (Ctrl+Option+Cmd+Shift while held; a quick tap
-still does what Caps Lock did, such as switching input source). Hyper + a
-letter opens or switches to an app:
+Caps Lock is the Hyper key (Ctrl+Option+Cmd+Shift while held; a tap on its own
+does nothing). Hyper + Escape turns Caps Lock on or off. Tinycast keeps custom
+commands out of its settings file, so on a new Mac run **Create Custom
+Command** with `~/.local/bin/toggle-caps-lock`, then give it that shortcut in
+Settings > Commands. Hyper + a letter opens or switches to an app:
 
 | Key | App | Key | App |
 |---|---|---|---|

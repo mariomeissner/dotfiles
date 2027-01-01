@@ -49,6 +49,7 @@ agents/
 # macOS-only apps.
 .config/karabiner
 .config/tinycast
+.local/bin/toggle-caps-lock
 
 # Omarchy generates these (theme colors, its tmux-mirroring Herdr keymap);
 # managing them here would fight Omarchy's theme switching and updates.
