@@ -532,8 +532,10 @@ does nothing). Hyper + Escape turns Caps Lock on or off, through
 | B | Chrome | P | 1Password |
 | C | Claude | F | Finder |
 | D | T3 Code | V | VS Code |
-| T | Ghostty | G | Grok Build |
-| R | Raycast Agents | | |
+| T | Ghostty | G | Grok Bot |
+| R | Reminders | N | Notes |
+| L | Linear | E | Grok Build (Cursor) |
+| K | Raycast Agents | M | Spotify |
 
 `applications.apps` keys them by bundle ID. Tinycast keeps a shortcut for an
 app that is not installed yet and applies it once the app appears (quit and

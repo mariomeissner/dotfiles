@@ -71,8 +71,23 @@
         "alias": null,
         "showInLauncher": true
       },
+      "com.anysphere.sand": {
+        "shortcut": "hyper+g",
+        "alias": null,
+        "showInLauncher": true
+      },
+      "com.apple.Notes": {
+        "shortcut": "hyper+n",
+        "alias": null,
+        "showInLauncher": true
+      },
       "com.apple.finder": {
         "shortcut": "hyper+f",
+        "alias": null,
+        "showInLauncher": true
+      },
+      "com.apple.reminders": {
+        "shortcut": "hyper+r",
         "alias": null,
         "showInLauncher": true
       },
@@ -83,6 +98,11 @@
       },
       "com.google.Chrome": {
         "shortcut": "hyper+b",
+        "alias": null,
+        "showInLauncher": true
+      },
+      "com.linear": {
+        "shortcut": "hyper+l",
         "alias": null,
         "showInLauncher": true
       },
@@ -97,7 +117,12 @@
         "showInLauncher": true
       },
       "com.raycast.agents": {
-        "shortcut": "hyper+r",
+        "shortcut": "hyper+k",
+        "alias": null,
+        "showInLauncher": true
+      },
+      "com.spotify.client": {
+        "shortcut": "hyper+m",
         "alias": null,
         "showInLauncher": true
       },
@@ -112,7 +137,7 @@
         "showInLauncher": true
       },
       "com.todesktop.230313mzl4w4u92": {
-        "shortcut": "hyper+g",
+        "shortcut": "hyper+e",
         "alias": null,
         "showInLauncher": true
       }
